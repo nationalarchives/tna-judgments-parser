@@ -15,7 +15,7 @@ namespace test.TRE;
 public class TestInputInjection
 {
     private readonly byte[] Docx1 = DocumentHelpers.ReadDocx(1);
-    private static readonly InputHelper InputHelper = new();
+    private static readonly InputHelper InputHelper = new(new MockLogger<InputHelper>().Object);
 
     [Fact]
     public void TestUri()
@@ -113,16 +113,15 @@ public class TestInputInjection
 
     internal static Api.Response LambdaTest(byte[] docx, ParserInputs inputs)
     {
-        var logger = new MockLogger<Api.Parser>().Object;
-        var hint = InputHelper.GetHint(inputs, logger);
-        var meta = InputHelper.GetMetadata(inputs, logger);
+        var hint = InputHelper.GetHint(inputs);
+        var meta = InputHelper.GetMetadata(inputs);
         Api.Request apiRequest = new()
         {
             Content = docx,
             Hint = hint,
             Meta = meta
         };
-        var parser = new Api.Parser(logger, new Validator(), TimeProvider.System);
+        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System);
         return parser.Parse(apiRequest);
     }
 

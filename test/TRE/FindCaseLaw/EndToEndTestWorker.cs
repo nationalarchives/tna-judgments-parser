@@ -53,8 +53,8 @@ public class EndToEndTestWorker
         var parser = new Api.Parser(loggerFactory.CreateLogger<Api.Parser>(), new Validator(), TimeProvider.System);
 
         worker = new Worker(loggerFactory.CreateLogger<Worker>(), parser, loggerProvider, mockS3.Object,
-            new InputHelper(), mockExternalResourceRetriever.Object, new FakeTimeProvider(),
-            new StructuredMetadataConsolidator());
+            new InputHelper(loggerFactory.CreateLogger<InputHelper>()), mockExternalResourceRetriever.Object,
+            new FakeTimeProvider(), new StructuredMetadataConsolidator());
     }
 
     private JsonElement[] SavedLog()
