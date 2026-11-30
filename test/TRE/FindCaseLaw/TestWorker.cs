@@ -513,11 +513,11 @@ public class TestWorker
             }
         ];
         mockInputHelper.Setup(x => x.GetHint(
-            It.Is<ParserInputs>(i => i.ConsignmentReference == inputs.ConsignmentReference),
-            It.IsAny<ILogger>())).Returns(hint);
+                           It.Is<ParserInputs>(i => i.ConsignmentReference == inputs.ConsignmentReference)))
+                       .Returns(hint);
         mockInputHelper.Setup(x => x.GetMetadata(
-            It.Is<ParserInputs>(i => i.ConsignmentReference == inputs.ConsignmentReference),
-            It.IsAny<ILogger>())).Returns(meta);
+                           It.Is<ParserInputs>(i => i.ConsignmentReference == inputs.ConsignmentReference)))
+                       .Returns(meta);
 
         inputs.AttachmentURLs = ["https://example.com/attachment"];
 
@@ -611,7 +611,7 @@ public class TestWorker
     [Fact]
     public void Process_UnreadableDocumentType_LogsError()
     {
-        mockInputHelper.Setup(x => x.GetHint(It.IsAny<ParserInputs>(), It.IsAny<ILogger>()))
+        mockInputHelper.Setup(x => x.GetHint(It.IsAny<ParserInputs>()))
                        .Throws(new Exception("unknown document type"));
 
         Run(inputs);
@@ -622,7 +622,7 @@ public class TestWorker
     [Fact]
     public void Process_UnreadableDocumentType_SavesOnlyTheLog()
     {
-        mockInputHelper.Setup(x => x.GetHint(It.IsAny<ParserInputs>(), It.IsAny<ILogger>()))
+        mockInputHelper.Setup(x => x.GetHint(It.IsAny<ParserInputs>()))
                        .Throws(new Exception("unknown document type"));
 
         Run(inputs);
@@ -633,7 +633,7 @@ public class TestWorker
     [Fact]
     public void Process_UnreadableDocumentType_DoesNotParse()
     {
-        mockInputHelper.Setup(x => x.GetHint(It.IsAny<ParserInputs>(), It.IsAny<ILogger>()))
+        mockInputHelper.Setup(x => x.GetHint(It.IsAny<ParserInputs>()))
                        .Throws(new Exception("unknown document type"));
 
         Run(inputs);
@@ -644,7 +644,7 @@ public class TestWorker
     [Fact]
     public void Process_UnreadableInputMetadata_LogsError()
     {
-        mockInputHelper.Setup(x => x.GetMetadata(It.IsAny<ParserInputs>(), It.IsAny<ILogger>()))
+        mockInputHelper.Setup(x => x.GetMetadata(It.IsAny<ParserInputs>()))
                        .Throws(new Exception("input URI is not supported"));
 
         Run(inputs);
@@ -655,7 +655,7 @@ public class TestWorker
     [Fact]
     public void Process_UnreadableInputMetadata_SavesOnlyTheLog()
     {
-        mockInputHelper.Setup(x => x.GetMetadata(It.IsAny<ParserInputs>(), It.IsAny<ILogger>()))
+        mockInputHelper.Setup(x => x.GetMetadata(It.IsAny<ParserInputs>()))
                        .Throws(new Exception("input URI is not supported"));
 
         Run(inputs);
@@ -666,7 +666,7 @@ public class TestWorker
     [Fact]
     public void Process_UnreadableInputMetadata_DoesNotParse()
     {
-        mockInputHelper.Setup(x => x.GetMetadata(It.IsAny<ParserInputs>(), It.IsAny<ILogger>()))
+        mockInputHelper.Setup(x => x.GetMetadata(It.IsAny<ParserInputs>()))
                        .Throws(new Exception("input URI is not supported"));
 
         Run(inputs);

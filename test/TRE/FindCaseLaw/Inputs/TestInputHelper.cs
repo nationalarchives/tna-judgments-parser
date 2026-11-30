@@ -17,23 +17,26 @@ namespace test.TRE.FindCaseLaw.Inputs;
 
 public class TestInputHelper
 {
-    private readonly ILogger logger = new MockLogger<InputHelper>().Object;
-    private readonly InputHelper inputHelper = new();
+    private readonly ILogger<InputHelper> logger = new MockLogger<InputHelper>().Object;
+    private readonly InputHelper inputHelper;
 
+    public TestInputHelper()
+    {
+        inputHelper = new InputHelper(logger);
+    }
 
     [Fact]
     public void TesMBadDocType()
     {
         ParserInputs inputs = new() { DocumentType = "unrecognized" };
-        Assert.Throws<ArgumentException>(() => { inputHelper.GetHint(inputs, logger); });
+        Assert.Throws<ArgumentException>(() => { inputHelper.GetHint(inputs); });
     }
 
     [Fact]
     public void TestMissingDocType()
     {
-        var uri = "uksc/1900/1";
-        ParserInputs inputs = new() { Metadata = new InputMetadata { URI = uri } };
-        Assert.Throws<ArgumentException>(() => { inputHelper.GetMetadata(inputs, logger); });
+        ParserInputs inputs = new() { Metadata = new InputMetadata { URI = "uksc/1900/1" } };
+        Assert.Throws<ArgumentException>(() => { inputHelper.GetMetadata(inputs); });
     }
 
     [Fact]
@@ -44,7 +47,7 @@ public class TestInputHelper
             DocumentType = ParserInputs.JudgmentDocumentType,
             Metadata = new InputMetadata { URI = "not/supported" }
         };
-        Assert.Throws<ArgumentException>(() => { inputHelper.GetMetadata(inputs, logger); });
+        Assert.Throws<ArgumentException>(() => { inputHelper.GetMetadata(inputs); });
     }
 
     [Fact]
@@ -56,7 +59,7 @@ public class TestInputHelper
             DocumentType = ParserInputs.JudgmentDocumentType,
             Metadata = new InputMetadata { URI = "d-00000000-0000-0000-ffff-000000000000" }
         };
-        inputHelper.GetMetadata(inputs, logger);
+        inputHelper.GetMetadata(inputs);
     }
 
     [Fact]
@@ -67,57 +70,56 @@ public class TestInputHelper
             DocumentType = ParserInputs.JudgmentDocumentType,
             Metadata = new InputMetadata { Cite = "[1900] BAD 1" }
         };
-        Assert.Throws<FormatException>(() => { inputHelper.GetMetadata(inputs, logger); });
+        Assert.Throws<FormatException>(() => { inputHelper.GetMetadata(inputs); });
     }
 
     [Fact]
     public void TestBadCourt()
     {
-        var court = "UKCS";
         ParserInputs inputs = new()
         {
             DocumentType = ParserInputs.JudgmentDocumentType,
-            Metadata = new InputMetadata { Court = court }
+            Metadata = new InputMetadata { Court = "UKCS" }
         };
-        Assert.Throws<ArgumentException>(() => { inputHelper.GetMetadata(inputs, logger); });
+        Assert.Throws<ArgumentException>(() => { inputHelper.GetMetadata(inputs); });
     }
 
     [Fact]
     public void TestHintFromCourt()
     {
-        var court = "UKSC";
         ParserInputs inputs = new()
         {
             DocumentType = ParserInputs.JudgmentDocumentType,
-            Metadata = new InputMetadata { Court = court }
+            Metadata = new InputMetadata { Court = "UKSC" }
         };
-        var hint = inputHelper.GetHint(inputs, logger);
+        var hint = inputHelper.GetHint(inputs);
         Assert.Equal(Hint.UKSC, hint);
     }
 
     [Fact]
     public void TestBadDate()
     {
-        var date = "1900-0";
         ParserInputs inputs = new()
         {
             DocumentType = ParserInputs.JudgmentDocumentType,
-            Metadata = new InputMetadata { Date = date }
+            Metadata = new InputMetadata { Date = "1900-0" }
         };
-        Assert.Throws<FormatException>(() => { inputHelper.GetMetadata(inputs, logger); });
+        Assert.Throws<FormatException>(() => { inputHelper.GetMetadata(inputs); });
     }
 
     [Fact]
     public void TestConflictingURIandCite()
     {
-        var uri = "uksc/1900/1";
-        var cite = "[1900] UKPC 2";
         ParserInputs inputs = new()
         {
             DocumentType = ParserInputs.JudgmentDocumentType,
-            Metadata = new InputMetadata { URI = uri, Cite = cite }
+            Metadata = new InputMetadata
+            {
+                URI = "uksc/1900/1",
+                Cite = "[1900] UKPC 2"
+            }
         };
-        var exception = Record.Exception(() => { inputHelper.GetMetadata(inputs, logger); });
+        var exception = Record.Exception(() => { inputHelper.GetMetadata(inputs); });
         Assert.Null(exception);
     }
 

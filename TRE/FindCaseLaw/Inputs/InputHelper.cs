@@ -14,13 +14,13 @@ namespace TRE.FindCaseLaw.Inputs;
 
 public interface IInputHelper
 {
-    Api.Hint? GetHint(ParserInputs inputs, ILogger logger);
-    Api.Meta GetMetadata(ParserInputs inputs, ILogger logger);
+    Api.Hint? GetHint(ParserInputs inputs);
+    Api.Meta GetMetadata(ParserInputs inputs);
     Route GetRoute(ParserInputs inputs);
     string GetSourceFilename(ParserInputs inputs);
 }
 
-public partial class InputHelper : IInputHelper
+public partial class InputHelper(ILogger<InputHelper> logger) : IInputHelper
 {
     public Route GetRoute(ParserInputs inputs)
     {
@@ -39,7 +39,7 @@ public partial class InputHelper : IInputHelper
         return Uri.UnescapeDataString(Path.GetFileName(path ?? string.Empty));
     }
 
-    public Api.Hint? GetHint(ParserInputs inputs, ILogger logger)
+    public Api.Hint? GetHint(ParserInputs inputs)
     {
         if (inputs is null)
         {
@@ -102,7 +102,7 @@ public partial class InputHelper : IInputHelper
         return Api.Hint.Judgment;
     }
 
-    public Api.Meta GetMetadata(ParserInputs inputs, ILogger logger)
+    public Api.Meta GetMetadata(ParserInputs inputs)
     {
         void ValidateFclUri(string uri)
         {

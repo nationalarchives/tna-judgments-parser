@@ -168,8 +168,8 @@ public class Worker(
             ? externalResourceRetriever.GetAttachments(inputs.AttachmentURLs)
             : [];
 
-        var hint = inputHelper.GetHint(inputs, logger);
-        var meta = inputHelper.GetMetadata(inputs, logger);
+        var hint = inputHelper.GetHint(inputs);
+        var meta = inputHelper.GetMetadata(inputs);
 
         return new Api.Request
         {
