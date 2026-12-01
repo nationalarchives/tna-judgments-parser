@@ -31,6 +31,7 @@ namespace UK.Gov.Legislation.Lawmaker
                 case "schedules":
                 case "schedule":
                 case "definition":
+                case "formula":
                 case "regulation":
                 case "signatureBlock":
                 case "signatures":

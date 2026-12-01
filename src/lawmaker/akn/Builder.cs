@@ -337,6 +337,10 @@ partial class Builder(Document bill, LanguageService languageService) : AkN.Buil
                     inlines.AddRange([new WText(" ", null), .. np.Contents]);
                 p(parent, new WLine(np, inlines));
             }
+              else if (block is FormulaBlock formulaBlock)
+            {
+                AddFormulaBlock(parent, formulaBlock);
+            }
             else if (block is ILine line)
             {
                 p(parent, line);
@@ -583,6 +587,14 @@ partial class Builder(Document bill, LanguageService languageService) : AkN.Buil
             ExtractDimensions(img, model);
         }
         parent.AppendChild(img);
+    }
+
+    private void AddFormulaBlock(XmlElement parent, FormulaBlock formulaBlock)
+    {
+        XmlElement tblock = CreateAndAppend("tblock", parent);
+        tblock.SetAttribute("class", AknNamespace, "formula");
+        XmlElement foreign = CreateAndAppend("foreign", tblock);
+        foreign.AppendChild(doc.ImportNode(formulaBlock.Math.MathML, true));
     }
 
     protected void AddBlockList(XmlElement parent, BlockList blockList)

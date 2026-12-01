@@ -103,6 +103,10 @@ public partial class LegislationParser
         if (hContainer != null)
             return hContainer;
 
+        hContainer = ParseAndMemoize(line, "Formula", ParseFormula);
+        if (hContainer != null)
+            return hContainer;
+
         hContainer = ParseAndMemoize(line, "UnnumberedParagraph", ParseUnnumberedParagraph);
         if (hContainer != null)
             return hContainer;
@@ -269,6 +273,9 @@ public partial class LegislationParser
             if (dummy.Contents.First() is LdappTableBlock tableBlock)
                 return [tableBlock];
         }
+        // A formula following a paragraph belongs to the content/intro of that paragraph's division
+        if (next is FormulaLeaf formula)
+            return formula.Contents;
         // UnknownLevels are treated as extra paragraphs of the previous division
         if (next is not UnnumberedLeaf && next is not UnknownLevel)
             return null;
@@ -290,7 +297,7 @@ public partial class LegislationParser
             if (!firstLine.IsLeftAligned())
                 return null;
             // If the leader is left-aligned, we enforce that extra pargraphs be must indented further than the leader.
-            // Except when the leader is a Schedule number, which is potentially left-aligned if it has a reference 
+            // Except when the leader is a Schedule number, which is potentially left-aligned if it has a reference
             // note on the same line, in which case we pretend it's center-aligned.
             var numberText = GetScheduleNumber(leader, true);
             var isScheduleNumber = LanguageService.IsMatch(numberText, Schedule.NumberPatterns);
@@ -348,7 +355,11 @@ public partial class LegislationParser
             return false;
 
         // If centre-aligned, it must be the start of a new grouping provision
-        if (line.IsCenterAligned() && Peek(LdappTableNumber.Parse) is null)
+        // Except for a formula, which is centre-aligned but belongs to the current provision.
+        if (line.IsCenterAligned()
+                && Peek(LdappTableNumber.Parse) is null
+                && GetMathOnly(line) is null
+           )
             return true;
 
         // If we reach the heading of another Prov1, this Prov1 must be over
@@ -527,7 +538,7 @@ public partial class LegislationParser
     /// <param name="lo">The lower (preceding) alphanumeric string.</param>
     /// <param name="hi">The higher (succeeding) alphanumeric string.</param>
     /// <returns>
-    /// <c>true</c> if <paramref name="hi"/> immediately follows <paramref name="lo"/> 
+    /// <c>true</c> if <paramref name="hi"/> immediately follows <paramref name="lo"/>
     /// alphabetically; otherwise <c>false</c>.
     /// </returns>
     /// <remarks>
@@ -685,7 +696,7 @@ public partial class LegislationParser
         // If the next line(s) do not constitute a division, handle them as paragraphs (or tables).
         IDivision next = ParseNextBodyDivision();
         i = save;
-        if (next is UnnumberedParagraph || next is UnknownLevel || next is WDummyDivision)
+        if (next is UnnumberedParagraph || next is FormulaLeaf ||  next is UnknownLevel || next is WDummyDivision)
         {
             var raw = HandleParagraphs(heading).Skip(1).ToList();
             raw.AddRange(CollectRemainingBlockListContent());

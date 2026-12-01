@@ -32,6 +32,8 @@ internal interface Schedule
             return true;
         if (child is UnnumberedLeaf)
             return true;
+        if (child is Formula)
+            return true;
         if (child is WDummyDivision)
             return true;
         return false;
