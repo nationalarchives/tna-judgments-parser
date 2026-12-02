@@ -104,6 +104,8 @@ public partial class LegislationParser
         Logger.LogInformation($"Maximum ParseAndMemoize depth reached: {parseAndMemoizeDepthMax}");
         Logger.LogInformation($"Maximum Parse depth reached: {parseDepthMax}");
 
+        ReplaceUnnumberedParagraphs(body);
+
         // Handle start and end quotes after parsing is complete, because it alters the
         // contents of parsed results which does not work well with memoization
         ParseStageException.Wrap(ParseStageException.ExtractingQuotes, () => ExtractAllQuotesAndAppendTexts(body, LocateBlock));
