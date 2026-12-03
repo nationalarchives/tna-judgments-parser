@@ -722,6 +722,7 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Vice-President of the Court of Appeal (Civil Division)")]
     [InlineData("Chamber President")]
     [InlineData("Deputy Chamber President")]
+    [InlineData("Specialist Member,")]
     public void Enrich_RoleLineAmongJudges_IsNotMarkedUp(string roleLine)
     {
         IBlock[] blocks =
@@ -898,6 +899,27 @@ public class TestJudgeEnricher : ParserTestBase
         contents[0].ShouldBeOfType<WJudge>().Text.ShouldBe("Alpha Bravo KC");
         contents[1].ShouldBeOfType<WText>().Text.ShouldBe(" and ");
         contents[2].ShouldBeOfType<WJudge>().Text.ShouldBe("Charlie Delta sitting as a Deputy High Court Judge");
+        result[2].ShouldBeSameAs(blocks[2]);
+    }
+
+    [Fact]
+    public void Enrich_NoBeforeAndJudgeWithTrailingCommaAndRoleOnNextLine_MarksUpJudge()
+    {
+        IBlock[] blocks =
+        [
+            TextLine("India Juliett KC,"),
+            TextLine("Deputy Chamber President"),
+            TextLine("Determination on written representations")
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+
+        result.Length.ShouldBe(3);
+        var contents = result[0].ShouldBeOfType<WLine>().Contents.ToArray();
+        contents.Length.ShouldBe(2);
+        contents[0].ShouldBeOfType<WJudge>().Text.ShouldBe("India Juliett KC");
+        contents[1].ShouldBeOfType<WText>().Text.ShouldBe(",");
+        result[1].ShouldBeSameAs(blocks[1]);
         result[2].ShouldBeSameAs(blocks[2]);
     }
 
