@@ -451,6 +451,7 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Квебек Ромео")]
     [InlineData("FAMILY COURT SITTING AT ALPHAVILLE")]
     [InlineData("AN APPEAL AGAINST A DECISION OF THE FIRST-TIER TRIBUNAL")]
+    [InlineData("represented by counsel Ms Hotel India KC")]
     [InlineData("Dame Alpha Bravo DBE")]
     public void Enrich_NoBeforeAndNoJudgeTitleRoleOrCounsel_LeavesLinesUnchanged(string name)
     {
@@ -899,6 +900,70 @@ public class TestJudgeEnricher : ParserTestBase
         contents[0].ShouldBeOfType<WJudge>().Text.ShouldBe("Alpha Bravo KC");
         contents[1].ShouldBeOfType<WText>().Text.ShouldBe(" and ");
         contents[2].ShouldBeOfType<WJudge>().Text.ShouldBe("Charlie Delta sitting as a Deputy High Court Judge");
+        result[2].ShouldBeSameAs(blocks[2]);
+    }
+
+    [Theory]
+    [InlineData("Respondent")]
+    [InlineData("- - - - - - - - - - - - - - - - - - - - -")]
+    [InlineData("Judgment")]
+    public void Enrich_NoBeforeAndJudgeAfterEndOfJudgesLine_MarksUpJudge(string endOfJudgesLine)
+    {
+        IBlock[] blocks =
+        [
+            TextLine("Date: 15th April 2003"),
+            TextLine(endOfJudgesLine),
+            TextLine("HHJ MIKE NOVEMBER")
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+
+        result.Length.ShouldBe(3);
+        result[0].ShouldBeSameAs(blocks[0]);
+        result[1].ShouldBeSameAs(blocks[1]);
+        result[2].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                 .ShouldBeOfType<WJudge>().Text.ShouldBe("HHJ MIKE NOVEMBER");
+    }
+
+    [Theory]
+    [InlineData("Respondent")]
+    [InlineData("- - - - - - - - - - - - - - - - - - - - -")]
+    [InlineData("Judgment")]
+    public void Enrich_NoBeforeAndCounselOnlyNameAfterEndOfJudgesLine_LeavesLinesUnchanged(string endOfJudgesLine)
+    {
+        IBlock[] blocks =
+        [
+            TextLine("Date: 15th April 2003"),
+            TextLine(endOfJudgesLine),
+            TextLine("ALPHA BRAVO KC")
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+
+        result.Length.ShouldBe(3);
+        result[0].ShouldBeSameAs(blocks[0]);
+        result[1].ShouldBeSameAs(blocks[1]);
+        result[2].ShouldBeSameAs(blocks[2]);
+    }
+
+    [Theory]
+    [InlineData("Counsel:")]
+    [InlineData("Representation:")]
+    [InlineData("REPRESENTATION")]
+    public void Enrich_NoBeforeAndCounselAfterRepresentationHeading_LeavesLinesUnchanged(string heading)
+    {
+        IBlock[] blocks =
+        [
+            TextLine("Date: 15th April 2003"),
+            TextLine(heading),
+            TextLine("Alpha Bravo KC")
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+
+        result.Length.ShouldBe(3);
+        result[0].ShouldBeSameAs(blocks[0]);
+        result[1].ShouldBeSameAs(blocks[1]);
         result[2].ShouldBeSameAs(blocks[2]);
     }
 

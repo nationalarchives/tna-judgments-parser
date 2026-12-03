@@ -78,6 +78,9 @@ internal sealed partial class JudgeEnricher : Enricher
     private const string PartyRole =
         @"(?<!\p{L})(?:appellants?|applicants?|claimants?|defendants?|respondents?|petitioners?|interested\s+part(?:y|ies))(?!\p{L})";
 
+    private const string Representation =
+        @"(?<!\p{L})(?:represented\s+by|instructed\s+by|counsel|representation)(?!\p{L})";
+
     private const string Rule = @"^(?!\s*&\s*$)\P{L}*$";
 
     private const string JudgeMatchGroup = "judge";
@@ -110,12 +113,16 @@ internal sealed partial class JudgeEnricher : Enricher
     [GeneratedRegex($"{Heading}|{CrownParty}|{PartyRole}|{Rule}", RegexOptions.IgnoreCase)]
     private static partial Regex EndOfJudges();
 
+    [GeneratedRegex(Representation, RegexOptions.IgnoreCase)]
+    private static partial Regex RepresentationLine();
+
     [GeneratedRegex(@"^\s*on\s+appeal\s+from(?!\p{L})", RegexOptions.IgnoreCase)]
     private static partial Regex CourtAppealedFrom();
 
     private enum Stage
     {
         LookingForJudgesWithoutIntroduction,
+        LookingForJudgesAfterTheParties,
         LookingForJudgesAheadOfIntroduction,
         LookingForIntroduction,
         ReadingJudges,
@@ -209,8 +216,8 @@ internal sealed partial class JudgeEnricher : Enricher
 
         return stage switch
         {
-            Stage.LookingForJudgesWithoutIntroduction => TryLookForJudgesWithoutIntroduction(text, ref stage,
-                out judges),
+            Stage.LookingForJudgesWithoutIntroduction or Stage.LookingForJudgesAfterTheParties =>
+                TryLookForJudgesWithoutIntroduction(text, ref stage, out judges),
             Stage.LookingForJudgesAheadOfIntroduction => TryLookForJudgesAheadOfIntroduction(text, ref stage,
                 out judges),
             Stage.LookingForIntroduction => TryLookForIntroduction(text, ref stage, out judges),
@@ -221,14 +228,21 @@ internal sealed partial class JudgeEnricher : Enricher
 
     private static bool TryLookForJudgesWithoutIntroduction(string text, ref Stage stage, out Match judges)
     {
-        if (!EndOfJudges().IsMatch(text))
+        judges = Match.Empty;
+        if (RepresentationLine().IsMatch(text))
         {
-            return TryFindUnmistakableJudge(text, out judges);
+            stage = Stage.Finished;
+            return false;
         }
 
-        stage = Stage.Finished;
-        judges = Match.Empty;
-        return false;
+        if (EndOfJudges().IsMatch(text))
+        {
+            stage = Stage.LookingForJudgesAfterTheParties;
+            return false;
+        }
+
+        var includeCounsel = stage == Stage.LookingForJudgesWithoutIntroduction;
+        return TryFindUnmistakableJudge(text, includeCounsel, out judges);
     }
 
     private static bool TryLookForJudgesAheadOfIntroduction(string text, ref Stage stage, out Match judges)
@@ -240,7 +254,7 @@ internal sealed partial class JudgeEnricher : Enricher
 
         if (!EndOfJudges().IsMatch(text) && !CourtAppealedFrom().IsMatch(text))
         {
-            return TryFindUnmistakableJudge(text, out judges);
+            return TryFindUnmistakableJudge(text, true, out judges);
         }
 
         stage = Stage.LookingForIntroduction;
@@ -278,18 +292,18 @@ internal sealed partial class JudgeEnricher : Enricher
         return judges.Success;
     }
 
-    private static bool TryFindUnmistakableJudge(string text, out Match judges)
+    private static bool TryFindUnmistakableJudge(string text, bool includeCounsel, out Match judges)
     {
         var match = IsRoleLine(text) ? Match.Empty : JudgesLine.Match(text);
-        judges = match.Success && EveryJudgeHasTitleRoleOrCounsel(match) ? match : Match.Empty;
+        judges = match.Success && EveryJudgeHasMarker(match, includeCounsel) ? match : Match.Empty;
         return judges.Success;
     }
 
-    private static bool EveryJudgeHasTitleRoleOrCounsel(Match match)
+    private static bool EveryJudgeHasMarker(Match match, bool includeCounsel)
     {
         var markers = match.Groups[TitleMatchGroup].Captures
                            .Concat(match.Groups[RoleMatchGroup].Captures)
-                           .Concat(match.Groups[CounselMatchGroup].Captures)
+                           .Concat(includeCounsel ? match.Groups[CounselMatchGroup].Captures : [])
                            .ToArray();
 
         return match.Groups[JudgeMatchGroup].Captures.All(judge => markers.Any(marker => marker.Index >= judge.Index
