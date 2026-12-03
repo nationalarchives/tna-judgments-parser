@@ -11,13 +11,8 @@ namespace UK.Gov.Legislation.Judgments.Parse;
 
 internal sealed partial class JudgeEnricher : Enricher
 {
-    private const string JusticeTitle = @"(?:the\s+)?(?:hon(?:ourable)?\.?\s+)?(?:mrs?|ms|miss|lord|lady)\.?\s+justice";
-    private const string HonourJudgeTitle = @"(?:his|her)\s+honour\s+judge|hhj";
-
-    private const string OfficeTitle =
-        @"(?:(?:mrs?|ms|miss)\s+)?(?:(?:chief|costs|deputy|district|employment|insolvency|and|companies|court|regional|resident|senior|specialist|tribunal|upper)\s+)*(?:judge|master|member|recorder)";
-
-    private const string JudicialTitle = $"(?:{JusticeTitle}|{HonourJudgeTitle}|{OfficeTitle})";
+    private const string JudicialTitle =
+        @"(?:(?:the|rt|right|hon(?:ourable)?|mrs?|ms|miss|mx|dame|sir|lord|lady|(?:his|her)\s+honour)\.?\s+)*(?:(?:chief|costs|deputy|district|employment|insolvency|and|companies|court|regional|resident|senior|specialist|tribunal|upper)\s+)*(?:judge|justice|master|member|recorder|hhj)";
 
     private const string CounselPostnominal = @"(?:KC|QC|K\.C\.?|Q\.C\.?)(?!\p{L})";
     private const string HonourPostnominal = @"[CDKMO]BE(?!\p{L})";
