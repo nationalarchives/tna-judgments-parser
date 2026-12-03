@@ -89,6 +89,9 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Papa Quebecand")]
     [InlineData("JUDGE OF THE FIRST-TIER TRIBUNAL BRAVO")]
     [InlineData("Member of the Upper Tribunal Charlie Delta")]
+    [InlineData("Her Honour Deputy District Judge Charlie")]
+    [InlineData("Lord Chief Justice Alpha")]
+    [InlineData("Mx Justice Bravo")]
     public void Enrich_JudgeOnItsOwnLineAfterIntroduction_IsMarkedUpAsOneJudge(string judge)
     {
         IBlock[] blocks =
@@ -136,6 +139,7 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Before: ", "Oscar Papa")]
     [InlineData("Before: ", "Zulu Alpha Q.C.")]
     [InlineData("Before: ", "Bravo Charlie K.C")]
+    [InlineData("Before ", "The Lord Chief Justice Echo")]
     public void Enrich_JudgeOnSameLineAsIntroduction_IsMarkedUp(string before, string judgeName)
     {
         IBlock[] blocks =
@@ -368,6 +372,13 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Deputy District Judge Bravo")]
     [InlineData("Employment Judge Charlie")]
     [InlineData("Regional Employment Judge Delta")]
+    [InlineData("Her Honour Deputy District Judge Charlie")]
+    [InlineData("Lord Chief Justice Alpha")]
+    [InlineData("Mx Justice Bravo")]
+    [InlineData("The Rt Hon Lord Justice Alpha")]
+    [InlineData("THE RIGHT HON. LADY JUSTICE BRAVO")]
+    [InlineData("Dame Justice Charlie DBE")]
+    [InlineData("DAME RECORDER DELTA ECHO")]
     public void Enrich_NoBeforeAndJudgeTitleRoleOrCounsel_MarksUpJudge(string judge)
     {
         IBlock[] blocks =
@@ -396,6 +407,7 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("J.R. Romeo")]
     [InlineData("Sierra St. Tango")]
     [InlineData("Квебек Ромео")]
+    [InlineData("Dame Alpha Bravo DBE")]
     public void Enrich_NoBeforeAndNoJudgeTitleRoleOrCounsel_LeavesLinesUnchanged(string name)
     {
         IBlock[] blocks =
