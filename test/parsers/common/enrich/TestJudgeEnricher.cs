@@ -89,11 +89,35 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Papa Quebecand")]
     [InlineData("JUDGE OF THE FIRST-TIER TRIBUNAL BRAVO")]
     [InlineData("Member of the Upper Tribunal Charlie Delta")]
+    [InlineData("Alpha Bravo (Judge of the Upper Tribunal)")]
+    [InlineData("Alpha Bravo Specialist Member")]
+    [InlineData("Charlie Delta Judge of the Upper Tribunal")]
     [InlineData("Delta Echo DBE KC")]
     [InlineData("Foxtrot Golf KC CBE")]
+    [InlineData("Golf Hotel, sitting as a Deputy High Court Judge")]
     [InlineData("Her Honour Deputy District Judge Charlie")]
+    [InlineData("India Juliett QC, Deputy Chamber President")]
+    [InlineData("Juliett India (Deputy President)")]
+    [InlineData("Juliett India (President)")]
+    [InlineData("Juliett India, (Specialist Member)")]
+    [InlineData("Juliett India, Specialist Member")]
+    [InlineData("Kilo Lima, Recorder of Alphaville")]
     [InlineData("Lord Chief Justice Alpha")]
+    [InlineData("Mr Justice Delta, of the Technology and Construction Court")]
+    [InlineData("Mr Yankee Zulu, (Vice-President)")]
     [InlineData("Mx Justice Bravo")]
+    [InlineData("Alpha Bravo, Judge of the Court of Appeal")]
+    [InlineData("Alpha Bravo, Judge of the Court of Protection")]
+    [InlineData("Alpha Bravo, President of the Employment Tribunals")]
+    [InlineData("Alpha Bravo, Vice-President of the Court of Appeal, Civil Division")]
+    [InlineData("Alpha Bravo, Vice-President of the Court of Appeal (Civil Division)")]
+    [InlineData("Alpha Bravo, Member")]
+    [InlineData("Alpha Bravo, Tribunal Member")]
+    [InlineData("Alpha Bravo, Specialist Tribunal Member")]
+    [InlineData("Alpha Bravo, President of the King’s Bench Division")]
+    [InlineData("Alpha Bravo, President of the King's Bench Division")]
+    [InlineData("Alpha Bravo, Judge of the Upper Tribunal Immigration and Asylum Chamber")]
+    [InlineData("Kilo Lima, Recorder of Brighton and Hove")]
     public void Enrich_JudgeOnItsOwnLineAfterIntroduction_IsMarkedUpAsOneJudge(string judge)
     {
         IBlock[] blocks =
@@ -375,11 +399,24 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Deputy District Judge Bravo")]
     [InlineData("Employment Judge Charlie")]
     [InlineData("Regional Employment Judge Delta")]
+    [InlineData("Alpha Bravo (Judge of the Upper Tribunal)")]
+    [InlineData("Alpha Bravo Specialist Member")]
+    [InlineData("Charlie Delta Judge of the Upper Tribunal")]
     [InlineData("Delta Echo DBE KC")]
     [InlineData("Foxtrot Golf KC CBE")]
+    [InlineData("Golf Hotel, sitting as a Deputy High Court Judge")]
     [InlineData("Her Honour Deputy District Judge Charlie")]
+    [InlineData("India Juliett QC, Deputy Chamber President")]
+    [InlineData("Juliett India (Deputy President)")]
+    [InlineData("Juliett India (President)")]
+    [InlineData("Juliett India, (Specialist Member)")]
+    [InlineData("Juliett India, Specialist Member")]
+    [InlineData("Kilo Lima, Recorder of Alphaville")]
     [InlineData("Lord Chief Justice Alpha")]
+    [InlineData("Mr Justice Delta, of the Technology and Construction Court")]
+    [InlineData("Mr Yankee Zulu, (Vice-President)")]
     [InlineData("Mx Justice Bravo")]
+    [InlineData("Alpha Bravo, Tribunal Member")]
     [InlineData("The Rt Hon Lord Justice Alpha")]
     [InlineData("THE RIGHT HON. LADY JUSTICE BRAVO")]
     [InlineData("Dame Justice Charlie DBE")]
@@ -412,6 +449,8 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("J.R. Romeo")]
     [InlineData("Sierra St. Tango")]
     [InlineData("Квебек Ромео")]
+    [InlineData("FAMILY COURT SITTING AT ALPHAVILLE")]
+    [InlineData("AN APPEAL AGAINST A DECISION OF THE FIRST-TIER TRIBUNAL")]
     [InlineData("Dame Alpha Bravo DBE")]
     public void Enrich_NoBeforeAndNoJudgeTitleRoleOrCounsel_LeavesLinesUnchanged(string name)
     {
@@ -437,6 +476,8 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Sitting at Alfred Place, London")]
     [InlineData("(Sitting at Field House)")]
     [InlineData("JUDGE OF THE FIRST-TIER TRIBUNAL")]
+    [InlineData("(Specialist Member)")]
+    [InlineData("(Vice-President)")]
     public void Enrich_RoleLineWithoutIntroduction_IsNotMarkedUp(string roleLine)
     {
         IBlock[] blocks =
@@ -551,13 +592,16 @@ public class TestJudgeEnricher : ParserTestBase
         result[2].ShouldBeSameAs(blocks[2]);
     }
 
-    [Fact]
-    public void Enrich_TwoNamesWithoutTitleOnOneLine_AreMarkedUp()
+    [Theory]
+    [InlineData("Kilo Lima", "Mike November")]
+    [InlineData("Alpha Bravo", "Member Charlie Delta")]
+    [InlineData("Alpha Bravo", "President Charlie Delta")]
+    public void Enrich_TwoJudgesSeparatedByCommaOnOneLine_MarksUpEachJudge(string first, string second)
     {
         IBlock[] blocks =
         [
             StyledLine("Before :", BoldStyling),
-            StyledLine("Kilo Lima, Mike November", BoldStyling),
+            StyledLine($"{first}, {second}", BoldStyling),
             StyledLine("Between", BoldStyling)
         ];
 
@@ -567,9 +611,9 @@ public class TestJudgeEnricher : ParserTestBase
         result.Length.ShouldBe(3);
         result[0].ShouldBeSameAs(blocks[0]);
         contents.Length.ShouldBe(3);
-        contents[0].ShouldMatch<WJudge>("Kilo Lima", BoldStyling);
+        contents[0].ShouldMatch<WJudge>(first, BoldStyling);
         contents[1].ShouldMatch<WText>(", ", BoldStyling);
-        contents[2].ShouldMatch<WJudge>("Mike November", BoldStyling);
+        contents[2].ShouldMatch<WJudge>(second, BoldStyling);
         result[2].ShouldBeSameAs(blocks[2]);
     }
 
@@ -603,6 +647,9 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("MEMBER: ", "ALPHA BRAVO")]
     [InlineData("Tribunal Member: ", "Charlie Delta")]
     [InlineData("Specialist Member:", "Echo Foxtrot")]
+    [InlineData("Judge of the Upper Tribunal: ", "Golf Hotel")]
+    [InlineData("Member of the Upper Tribunal: ", "India Juliett")]
+    [InlineData("President: ", "Kilo Lima")]
     public void Enrich_LabelBeforeName_IsLeftOutOfTheJudge(string label, string name)
     {
         IBlock[] blocks =
@@ -626,6 +673,7 @@ public class TestJudgeEnricher : ParserTestBase
     [Theory]
     [InlineData("Kilo Lima", ": Judge of the Upper Tribunal")]
     [InlineData("Mike November", ": Member of the Upper Tribunal")]
+    [InlineData("Alpha Bravo", ": Member of the Upper Tribunal (Administrative Appeals Chamber)")]
     public void Enrich_LabelAfterName_IsLeftOutOfTheJudge(string name, string label)
     {
         IBlock[] blocks =
@@ -661,6 +709,19 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("The Recorder of Alphaville")]
     [InlineData("THE RECORDER OF NEW BRAVOTON")]
     [InlineData("(Recorder of Charlie-on-Delta)")]
+    [InlineData("(Member of the Property Chamber)")]
+    [InlineData("(Specialist Member)")]
+    [InlineData("(Vice-President)")]
+    [InlineData("Deputy President of the Family Division")]
+    [InlineData("Specialist Tribunal Member")]
+    [InlineData("Vice-President")]
+    [InlineData("Vice-President of the Court of Appeal")]
+    [InlineData("President of the Employment Tribunals")]
+    [InlineData("President of the Supreme Court of the United Kingdom")]
+    [InlineData("Vice-President of the Court of Appeal, Civil Division")]
+    [InlineData("Vice-President of the Court of Appeal (Civil Division)")]
+    [InlineData("Chamber President")]
+    [InlineData("Deputy Chamber President")]
     public void Enrich_RoleLineAmongJudges_IsNotMarkedUp(string roleLine)
     {
         IBlock[] blocks =
@@ -769,13 +830,16 @@ public class TestJudgeEnricher : ParserTestBase
         result[2].ShouldBeSameAs(blocks[2]);
     }
 
-    [Fact]
-    public void Enrich_SeveralJudgesWithRoleOnOneLine_MarksUpEachJudgeWithItsRole()
+    [Theory]
+    [InlineData(" and ")]
+    [InlineData(" -and- ")]
+    [InlineData(" - and - ")]
+    public void Enrich_SeveralJudgesWithRoleOnOneLine_MarksUpEachJudgeWithItsRole(string connector)
     {
         IBlock[] blocks =
         [
             StyledLine("Before :", BoldStyling),
-            StyledLine("Lord Papa, President and Lord Quebec", BoldStyling),
+            StyledLine($"Lord Papa, President{connector}Lord Quebec", BoldStyling),
             StyledLine("Between", BoldStyling)
         ];
 
@@ -786,7 +850,7 @@ public class TestJudgeEnricher : ParserTestBase
         result[0].ShouldBeSameAs(blocks[0]);
         contents.Length.ShouldBe(3);
         contents[0].ShouldMatch<WJudge>("Lord Papa, President", BoldStyling);
-        contents[1].ShouldMatch<WText>(" and ", BoldStyling);
+        contents[1].ShouldMatch<WText>(connector, BoldStyling);
         contents[2].ShouldMatch<WJudge>("Lord Quebec", BoldStyling);
         result[2].ShouldBeSameAs(blocks[2]);
     }
@@ -794,6 +858,7 @@ public class TestJudgeEnricher : ParserTestBase
     [Theory]
     [InlineData("JOHN DOE KC", " SITTING AS A DEPUTY HIGH COURT JUDGE")]
     [InlineData("Richard Roe QC", " (sitting as a Deputy Judge of the High Court)")]
+    [InlineData("Kilo Lima KC", ", sitting as a judge of the Property Chamber")]
     public void Enrich_SittingAsAfterCounselNameOnTheSameLine_IsNotPartOfTheJudge(string judge, string sittingAs)
     {
         IBlock[] blocks =
@@ -811,6 +876,46 @@ public class TestJudgeEnricher : ParserTestBase
         contents.Length.ShouldBe(2);
         contents[0].ShouldMatch<WJudge>(judge, BoldStyling);
         contents[1].ShouldMatch<WText>(sittingAs, BoldStyling);
+        result[2].ShouldBeSameAs(blocks[2]);
+    }
+
+    [Fact]
+    public void Enrich_SittingAsAfterNonCounselJudgeFollowingCounselJudge_IsPartOfTheNonCounselJudge()
+    {
+        IBlock[] blocks =
+        [
+            TextLine("Before :"),
+            TextLine("Alpha Bravo KC and Charlie Delta sitting as a Deputy High Court Judge"),
+            TextLine("Between")
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+        var contents = result[1].ShouldBeOfType<WLine>().Contents.ToArray();
+
+        result.Length.ShouldBe(3);
+        result[0].ShouldBeSameAs(blocks[0]);
+        contents.Length.ShouldBe(3);
+        contents[0].ShouldBeOfType<WJudge>().Text.ShouldBe("Alpha Bravo KC");
+        contents[1].ShouldBeOfType<WText>().Text.ShouldBe(" and ");
+        contents[2].ShouldBeOfType<WJudge>().Text.ShouldBe("Charlie Delta sitting as a Deputy High Court Judge");
+        result[2].ShouldBeSameAs(blocks[2]);
+    }
+
+    [Fact]
+    public void Enrich_UnbalancedBracketBeforeJudge_IsNotMarkedUp()
+    {
+        IBlock[] blocks =
+        [
+            TextLine("Before :"),
+            TextLine("(Alpha Bravo"),
+            TextLine("Between")
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+
+        result.Length.ShouldBe(3);
+        result[0].ShouldBeSameAs(blocks[0]);
+        result[1].ShouldBeSameAs(blocks[1]);
         result[2].ShouldBeSameAs(blocks[2]);
     }
 
@@ -1044,6 +1149,9 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData(", Judge of the Upper Tribunal ")]
     [InlineData(", Member of the Upper Tribunal")]
     [InlineData(", President")]
+    [InlineData("Judge of the Upper Tribunal ")]
+    [InlineData(", Member")]
+    [InlineData(", Recorder of Alphaville")]
     public async Task Enrich_ManyRepeatedTokensThatDoNotMatch_CompletesQuickly(string token)
     {
         IBlock[] blocks =
@@ -1057,5 +1165,29 @@ public class TestJudgeEnricher : ParserTestBase
         result.Length.ShouldBe(2);
         result[0].ShouldBeSameAs(blocks[0]);
         result[1].ShouldBeSameAs(blocks[1]);
+    }
+
+    [Fact]
+    public void Enrich_SeveralJudgesEachWithSpecialistMemberOfTheTribunalRole_MarksUpEachWholeLineAsOneJudge()
+    {
+        IBlock[] blocks =
+        [
+            TextLine("Before:"),
+            TextLine("ABC Alpha, Judge of the Upper Tribunal"),
+            TextLine("Bravo Charlie, Specialist Member of the Tribunal"),
+            TextLine("Delta Echo, Specialist Member of the Tribunal"),
+            TextLine("Commissioner’s ref:"),
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+
+        result.Length.ShouldBe(5);
+        result[1].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                 .ShouldBeOfType<WJudge>().Text.ShouldBe("ABC Alpha, Judge of the Upper Tribunal");
+        result[2].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                 .ShouldBeOfType<WJudge>().Text.ShouldBe("Bravo Charlie, Specialist Member of the Tribunal");
+        result[3].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                 .ShouldBeOfType<WJudge>().Text.ShouldBe("Delta Echo, Specialist Member of the Tribunal");
+        result[4].ShouldBeSameAs(blocks[4]);
     }
 }
