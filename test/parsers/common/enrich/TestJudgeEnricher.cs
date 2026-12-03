@@ -89,6 +89,8 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Papa Quebecand")]
     [InlineData("JUDGE OF THE FIRST-TIER TRIBUNAL BRAVO")]
     [InlineData("Member of the Upper Tribunal Charlie Delta")]
+    [InlineData("Delta Echo DBE KC")]
+    [InlineData("Foxtrot Golf KC CBE")]
     [InlineData("Her Honour Deputy District Judge Charlie")]
     [InlineData("Lord Chief Justice Alpha")]
     [InlineData("Mx Justice Bravo")]
@@ -139,6 +141,7 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Before: ", "Oscar Papa")]
     [InlineData("Before: ", "Zulu Alpha Q.C.")]
     [InlineData("Before: ", "Bravo Charlie K.C")]
+    [InlineData("Before: ", "Charlie Delta KC.")]
     [InlineData("Before ", "The Lord Chief Justice Echo")]
     public void Enrich_JudgeOnSameLineAsIntroduction_IsMarkedUp(string before, string judgeName)
     {
@@ -372,6 +375,8 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Deputy District Judge Bravo")]
     [InlineData("Employment Judge Charlie")]
     [InlineData("Regional Employment Judge Delta")]
+    [InlineData("Delta Echo DBE KC")]
+    [InlineData("Foxtrot Golf KC CBE")]
     [InlineData("Her Honour Deputy District Judge Charlie")]
     [InlineData("Lord Chief Justice Alpha")]
     [InlineData("Mx Justice Bravo")]

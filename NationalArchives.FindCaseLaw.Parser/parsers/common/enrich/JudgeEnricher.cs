@@ -14,7 +14,7 @@ internal sealed partial class JudgeEnricher : Enricher
     private const string JudicialTitle =
         @"(?:(?:the|rt|right|hon(?:ourable)?|mrs?|ms|miss|mx|dame|sir|lord|lady|(?:his|her)\s+honour)\.?\s+)*(?:(?:chief|costs|deputy|district|employment|insolvency|and|companies|court|regional|resident|senior|specialist|tribunal|upper)\s+)*(?:judge|justice|master|member|recorder|hhj)";
 
-    private const string CounselPostnominal = @"(?:KC|QC|K\.C\.?|Q\.C\.?)(?!\p{L})";
+    private const string CounselPostnominal = @"[KQ]\.?C\.?(?!\p{L})";
     private const string HonourPostnominal = @"[CDKMO]BE(?!\p{L})";
     private const string HonourPostnominals = $@"(?:,?\s+{HonourPostnominal})*";
 
