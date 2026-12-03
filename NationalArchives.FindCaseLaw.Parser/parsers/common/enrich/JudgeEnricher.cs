@@ -60,7 +60,7 @@ internal sealed partial class JudgeEnricher : Enricher
     private const string Connector = @"\s*,\s*(?:(?:and|&)\s+)?|\s+-?\s*(?:and|&)\s*-?\s+";
     private const string TrailingConnector = @"(?:\s*,\s*|\s+)(?:and|&)";
     private const string RoleLabel = $@"\s*:\s*{JudgeOrMember}\s+of\s+the\s+.+";
-    private const string Trail = $@"(?:{TrailingConnector}|{RoleLabel}|{SittingAs})?\s*[.;]?";
+    private const string Trail = $@"(?:{TrailingConnector}|{RoleLabel}|{SittingAs})?\s*[.,;]?";
 
     private const string NotARole =
         $@"(?!(?:{PresidentOrMember}){FollowedByEndOfRole}|(?:{JudgeOrMember}|{President})\s+of\s+the(?!\p{{L}})|(?:the\s+)?recorder\s+of(?!\p{{L}})|sitting\s+as(?!\p{{L}}))";
@@ -103,7 +103,7 @@ internal sealed partial class JudgeEnricher : Enricher
         RegexOptions.IgnoreCase)]
     private static partial Regex RoleLine();
 
-    [GeneratedRegex($@"^\s*\(?\s*(?:{JudgeMemberOfTheCourt}|{RecorderOfAPlace}|{PresidentOrMember})\s*\)?\s*$",
+    [GeneratedRegex($@"^\s*\(?\s*(?:{JudgeMemberOfTheCourt}|{RecorderOfAPlace}|{PresidentOrMember})\s*\)?\s*,?\s*$",
         RegexOptions.IgnoreCase)]
     private static partial Regex OfficeLine();
 
