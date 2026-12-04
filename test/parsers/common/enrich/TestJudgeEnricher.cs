@@ -1095,6 +1095,7 @@ public class TestJudgeEnricher : ParserTestBase
     [InlineData("Judgment on Appeal under Regulation 29")]
     [InlineData("IN THE MATTER OF")]
     [InlineData("REGINA")]
+    [InlineData("REX")]
     [InlineData("R (on the application of Golf Hotel)")]
     [InlineData("v")]
     public void Enrich_Terminator_EndsTheJudges(string terminator)

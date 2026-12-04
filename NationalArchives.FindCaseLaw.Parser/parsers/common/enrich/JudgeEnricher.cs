@@ -73,7 +73,7 @@ internal sealed partial class JudgeEnricher : Enricher
         @"^\s*(?:b\s*e\s*t\s*w\s*e\s*e\s*n|decided|heard|hearing|judgment|representation|in\s+the\s+matter\s+of|on\s*:)(?!\p{L})";
 
     private const string CrownParty =
-        @"^\s*(?:regina|v\.?)\s*$|^\s*(?:r\s*\(\s*|the\s+(?:queen|king)\s+)(?:on\s+the\s+application\s+of)";
+        @"^\s*(?:regina|rex|v\.?)\s*$|^\s*(?:r\s*\(\s*|the\s+(?:queen|king)\s+)(?:on\s+the\s+application\s+of)";
 
     private const string PartyRole =
         @"(?<!\p{L})(?:appellants?|applicants?|claimants?|defendants?|respondents?|petitioners?|interested\s+part(?:y|ies))(?!\p{L})";
