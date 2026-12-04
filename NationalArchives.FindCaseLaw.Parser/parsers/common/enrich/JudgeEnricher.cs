@@ -229,7 +229,7 @@ internal sealed partial class JudgeEnricher : Enricher
     private static bool TryLookForJudgesWithoutIntroduction(string text, ref Stage stage, out Match judges)
     {
         judges = Match.Empty;
-        if (RepresentationLine().IsMatch(text))
+        if (RepresentationLine().IsMatch(text) || CourtAppealedFrom().IsMatch(text))
         {
             stage = Stage.Finished;
             return false;

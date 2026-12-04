@@ -570,27 +570,71 @@ public class TestJudgeEnricher : ParserTestBase
     }
 
     [Fact]
-    public void Enrich_BracketedJudgeOfTheCourtAppealedFromWithNoIntroduction_IsMarkedUp()
+    public void Enrich_BracketedJudgeOfTheCourtAppealedFromWithNoIntroduction_IsLeftUnchanged()
     {
-        IBlock[] blocks =
+        IBlock[] input =
         [
             StyledLine("ON APPEAL FROM THE CROWN COURT AT NEWCASTLE UPON TYNE.", BoldStyling),
             StyledLine("(HIS HONOUR JUDGE INDIA) [12U34567890]", ItalicStyling),
             TextLine("Case No 2025/01234/A1", "Tuesday 27 October 2026")
         ];
 
-        var result = Enricher.Enrich(blocks).ToArray();
+        var result = Enricher.Enrich(input).ToArray();
 
-        result.Length.ShouldBe(3);
-        result[0].ShouldBeSameAs(blocks[0]);
+        result.ShouldBe(input);
+    }
 
-        var contents = result[1].ShouldBeOfType<WLine>().Contents.ToArray();
-        contents.Length.ShouldBe(3);
-        contents[0].ShouldMatch<WText>("(", ItalicStyling);
-        contents[1].ShouldMatch<WJudge>("HIS HONOUR JUDGE INDIA", ItalicStyling);
-        contents[2].ShouldMatch<WText>(") [12U34567890]", ItalicStyling);
+    [Fact]
+    public void Enrich_OnAppealFromWithNoIntroduction_LeavesEveryLineUnchanged()
+    {
+        IBlock[] input =
+        [
+            TextLine("ON APPEAL FROM THE CROWN COURT AT ALPHAVILLE"),
+            TextLine("(HIS HONOUR JUDGE INDIA)"),
+            TextLine("Date: 15 April 2003"),
+            TextLine("LORD JUSTICE ALPHA"),
+            TextLine("Between:"),
+            TextLine("BRAVO CHARLIE"),
+            TextLine("Appellant"),
+            TextLine("MR JUSTICE DELTA")
+        ];
 
-        result[2].ShouldBeSameAs(blocks[2]);
+        var result = Enricher.Enrich(input).ToArray();
+
+        result.ShouldBe(input);
+    }
+
+    [Fact]
+    public void Enrich_OnAppealFromWithIntroduction_MarksUpOnlyTheJudgesAfterTheIntroduction()
+    {
+        IBlock[] input =
+        [
+            TextLine("IN THE COURT OF APPEAL (CIVIL DIVISION)"),
+            TextLine("ON APPEAL FROM THE COUNTY COURT AT CENTRAL LONDON"),
+            TextLine("HIS HONOUR JUDGE ALPHA"),
+            TextLine("Royal Courts of Justice"),
+            TextLine("Strand, London, WC2A 2LL"),
+            TextLine("Date: 02/12/2026"),
+            TextLine("Before:"),
+            TextLine("LORD JUSTICE BRAVO"),
+            TextLine("LADY JUSTICE CHARLIE"),
+            TextLine("and"),
+            TextLine("LADY JUSTICE DELTA"),
+            TextLine("Between:")
+        ];
+
+        var result = Enricher.Enrich(input).ToArray();
+
+        result.Length.ShouldBe(12);
+        result[..7].ShouldBe(input[..7]);
+        result[7].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                 .ShouldBeOfType<WJudge>().Text.ShouldBe("LORD JUSTICE BRAVO");
+        result[8].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                 .ShouldBeOfType<WJudge>().Text.ShouldBe("LADY JUSTICE CHARLIE");
+        result[9].ShouldBeSameAs(input[9]);
+        result[10].ShouldBeOfType<WLine>().Contents.ShouldHaveSingleItem()
+                  .ShouldBeOfType<WJudge>().Text.ShouldBe("LADY JUSTICE DELTA");
+        result[11].ShouldBeSameAs(input[11]);
     }
 
     [Theory]
