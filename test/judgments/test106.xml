@@ -22,7 +22,7 @@
         <FRBRManifestation>
           <FRBRthis value="https://caselaw.nationalarchives.gov.uk/ukftt/pc/2026/1519/data.xml" />
           <FRBRuri value="https://caselaw.nationalarchives.gov.uk/ukftt/pc/2026/1519/data.xml" />
-          <FRBRdate date="2026-11-20T16:49:45" name="transform" />
+          <FRBRdate date="2026-12-02T11:24:03" name="transform" />
           <FRBRauthor href="#tna" />
           <FRBRformat value="application/xml" />
         </FRBRManifestation>
@@ -41,13 +41,14 @@
         <TLCPerson eId="jocelyn-brownlow-patrick" href="" showAs="JOCELYN BROWNLOW PATRICK" />
         <TLCRole eId="applicant" href="" showAs="Applicant" />
         <TLCRole eId="respondent" href="" showAs="Respondent" />
+        <TLCPerson eId="judge-ian-clarke-kc" href="/judge-ian-clarke-kc" showAs="Ian Clarke KC" />
       </references>
       <proprietary source="#">
         <uk:court>FTT-PC</uk:court>
         <uk:year>2026</uk:year>
         <uk:number>1519</uk:number>
         <uk:cite>[2026] UKFTT 1519 (PC)</uk:cite>
-        <uk:parser>1.20.0</uk:parser>
+        <uk:parser>1.21.0</uk:parser>
         <uk:hash>a48976a8e6339a380e49383c408bf3f838888225f5472fa30014cb3c547e37e9</uk:hash>
       </proprietary>
       <presentation source="#">
@@ -82,7 +83,7 @@
       <p style="text-align:center"><span style="font-weight:bold">FIRST-TIER TRIBUNAL</span></p>
       <p style="text-align:center"><span style="font-weight:bold;text-transform:uppercase">LAND Registration act 2002</span></p>
       <p style="text-align:center"><docTitle style="font-weight:bold;text-transform:uppercase">IN the matter of a reference from hm land registry</docTitle></p>
-      <p><span style="font-weight:bold">Before Ian Clarke KC, sitting as a judge of the Property Chamber, Land Registration Division, 9 – 11 June 2026 (and with a site visit on 8 June 2026)</span></p>
+      <p><span style="font-weight:bold">Before </span><judge refersTo="#judge-ian-clarke-kc" style="font-weight:bold">Ian Clarke KC</judge><span style="font-weight:bold">, sitting as a judge of the Property Chamber, Land Registration Division, 9 – 11 June 2026 (and with a site visit on 8 June 2026)</span></p>
       <p class="Heading1">BETWEEN</p>
       <blockContainer>
         <num style="font-weight:bold">(1)</num>
