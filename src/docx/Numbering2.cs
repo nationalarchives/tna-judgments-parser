@@ -4,7 +4,6 @@ using System.Linq;
 using System.Runtime.CompilerServices;
 using System.Text.RegularExpressions;
 
-using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 
@@ -12,28 +11,34 @@ using Microsoft.Extensions.Logging;
 
 namespace UK.Gov.Legislation.Judgments.DOCX;
 
-readonly struct NumberInfo {
+internal readonly struct NumberInfo
+{
     internal string Number { get; init; }
     internal NumberingSymbolRunProperties Props { get; init; }
 }
 
-class Numbering2 {
+internal class Numbering2
+{
+    private static readonly ILogger logger = Logging.Factory.CreateLogger<Numbering2>();
 
-    private static ILogger logger = Logging.Factory.CreateLogger<DOCX.Numbering2>();
-
-    private sealed class ParagraphOrderCacheEntry {
+    private sealed class ParagraphOrderCacheEntry
+    {
         internal Paragraph[] Paragraphs { get; }
         internal Dictionary<Paragraph, int> Indices { get; }
 
-        internal ParagraphOrderCacheEntry(MainDocumentPart main) {
+        internal ParagraphOrderCacheEntry(MainDocumentPart main)
+        {
             Paragraphs = main.Document?.Descendants<Paragraph>().ToArray() ?? Array.Empty<Paragraph>();
             Indices = new Dictionary<Paragraph, int>(ReferenceEqualityComparer<Paragraph>.Instance);
-            for (int i = 0; i < Paragraphs.Length; i++)
+            for (var i = 0; i < Paragraphs.Length; i++)
+            {
                 Indices[Paragraphs[i]] = i;
+            }
         }
     }
 
-    private sealed class ParagraphMetadata {
+    private sealed class ParagraphMetadata
+    {
         internal bool NumberingCached;
         internal int? NumberingId;
         internal int Ilvl;
@@ -48,94 +53,155 @@ class Numbering2 {
         internal bool ShouldSkip;
     }
 
-    private static readonly ConditionalWeakTable<MainDocumentPart, ParagraphOrderCacheEntry> ParagraphOrderCache = new();
+    private static readonly ConditionalWeakTable<MainDocumentPart, ParagraphOrderCacheEntry>
+        ParagraphOrderCache = new();
+
     private static readonly ConditionalWeakTable<Paragraph, ParagraphMetadata> ParagraphMetadataCache = new();
 
     private sealed class ReferenceEqualityComparer<T> : IEqualityComparer<T>
-        where T : class {
-        internal static readonly ReferenceEqualityComparer<T> Instance = new ReferenceEqualityComparer<T>();
+        where T : class
+    {
+        internal static readonly ReferenceEqualityComparer<T> Instance = new();
 
-        public bool Equals(T? x, T? y) => ReferenceEquals(x, y);
+        public bool Equals(T? x, T? y)
+        {
+            return ReferenceEquals(x, y);
+        }
 
-        public int GetHashCode(T obj) => RuntimeHelpers.GetHashCode(obj);
+        public int GetHashCode(T obj)
+        {
+            return RuntimeHelpers.GetHashCode(obj);
+        }
     }
 
-    private static ParagraphMetadata GetParagraphMetadata(Paragraph paragraph) {
+    private static ParagraphMetadata GetParagraphMetadata(Paragraph paragraph)
+    {
         return ParagraphMetadataCache.GetValue(paragraph, static _ => new ParagraphMetadata());
     }
 
-    private static Style? GetCachedStyle(MainDocumentPart main, Paragraph paragraph) {
-        ParagraphMetadata metadata = GetParagraphMetadata(paragraph);
-        if (!metadata.StyleCached) {
+    private static Style? GetCachedStyle(MainDocumentPart main, Paragraph paragraph)
+    {
+        var metadata = GetParagraphMetadata(paragraph);
+        if (!metadata.StyleCached)
+        {
             metadata.Style = Styles.GetStyle(main, paragraph);
             metadata.StyleCached = true;
         }
+
         return metadata.Style;
     }
 
-    public static bool HasOwnNumber(Paragraph paragraph) {
-        MainDocumentPart main = Main.Get(paragraph);
-        (int? numId, int ilvl) = Numbering.GetNumberingIdAndIlvl(main, paragraph);
+    public static bool HasOwnNumber(Paragraph paragraph)
+    {
+        var main = Main.Get(paragraph);
+        var (numId, ilvl) = Numbering.GetNumberingIdAndIlvl(main, paragraph);
         if (!numId.HasValue)
+        {
             return false;
+        }
+
         if (numId.Value == 0)
+        {
             return false;
-        Level level = Numbering.GetLevel(main, numId.Value, ilvl);
+        }
+
+        var level = Numbering.GetLevel(main, numId.Value, ilvl);
         if (level == null)
+        {
             return false;
+        }
+
         var vanish = level.NumberingSymbolRunProperties?.ChildElements.OfType<Vanish>().FirstOrDefault();
         if (vanish is null)
+        {
             return true;
+        }
+
         if (vanish.Val is null)
+        {
             return false;
+        }
+
         return !vanish.Val.Value;
     }
+
     // has style number and that number is not canceled
-    public static bool HasEffectiveStyleNumber(Paragraph paragraph) {
-        int? numId = paragraph.ParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value;
+    public static bool HasEffectiveStyleNumber(Paragraph paragraph)
+    {
+        var numId = paragraph.ParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value;
         if (numId.HasValue && numId.Value == 0)
+        {
             return false;
+        }
+
         var main = Main.Get(paragraph);
-        Style style = GetCachedStyle(main, paragraph);
+        var style = GetCachedStyle(main, paragraph);
         if (style is null)
+        {
             style = Styles.GetDefaultParagraphStyle(main);
+        }
+
         if (style is null)
+        {
             return false;
-        numId = Styles.GetStyleProperty(style, s => s.StyleParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value);
+        }
+
+        numId = Styles.GetStyleProperty(style,
+            s => s.StyleParagraphProperties?.NumberingProperties?.NumberingId?.Val?.Value);
         return numId.HasValue && numId.Value != 0;
     }
 
-    public static NumberInfo? GetFormattedNumber(MainDocumentPart main, Paragraph paragraph) {
-
-        (int? numId, int ilvl) = Numbering.GetNumberingIdAndIlvl(main, paragraph);
+    public static NumberInfo? GetFormattedNumber(MainDocumentPart main, Paragraph paragraph)
+    {
+        var (numId, ilvl) = Numbering.GetNumberingIdAndIlvl(main, paragraph);
         if (!numId.HasValue)
+        {
             return null;
+        }
 
-        Level level = Numbering.GetLevel(main, numId.Value, ilvl);
+        var level = Numbering.GetLevel(main, numId.Value, ilvl);
 
-        string formatted = GetLevelIndicatorForParagraph(main, paragraph, numId.Value, ilvl);
+        var formatted = GetLevelIndicatorForParagraph(main, paragraph, numId.Value, ilvl);
         if (string.IsNullOrEmpty(formatted))
+        {
             return null;
+        }
 
-        return new NumberInfo() { Number = formatted, Props = level.NumberingSymbolRunProperties };
+        return new NumberInfo
+        {
+            Number = formatted,
+            Props = level.NumberingSymbolRunProperties
+        };
     }
 
-    private static string GetLevelIndicatorForParagraph(MainDocumentPart main, Paragraph paragraph, int numberingId, int baseIlvl) {
+    private static string GetLevelIndicatorForParagraph(MainDocumentPart main, Paragraph paragraph, int numberingId,
+        int baseIlvl)
+    {
         if (Numbering.GetNumbering(main, numberingId) is null)
+        {
             return null;
+        }
+
         var baseLevel = Numbering.GetLevel(main, numberingId, baseIlvl);
-        if (baseLevel is null)  // [2023] UKFTT 00089 (TC), a very strange case
+        if (baseLevel is null) // [2023] UKFTT 00089 (TC), a very strange case
+        {
             return null;
+        }
 
         var numberingFormatVal = baseLevel.NumberingFormat?.Val;
         var docxLevelTextFormat = baseLevel.LevelText?.Val?.Value;
 
         /* None */
-        if (numberingFormatVal == NumberFormatValues.None) { // EWHC/QB/2009/406
+        if (numberingFormatVal == NumberFormatValues.None)
+        {
+            // EWHC/QB/2009/406
             if (string.IsNullOrEmpty(docxLevelTextFormat))
+            {
                 return "";
+            }
+
             logger.LogDebug("None number format: {LevelFormat}", docxLevelTextFormat);
-            return Regex.Replace(docxLevelTextFormat, @"%\d", "");  // EWHC/Ch/2014/4092, [2023] EWHC 1526 (Admin)
+            return Regex.Replace(docxLevelTextFormat, @"%\d", ""); // EWHC/Ch/2014/4092, [2023] EWHC 1526 (Admin)
         }
 
         /* Bullet */
@@ -153,15 +219,22 @@ class Numbering2 {
         }
 
         /* Other */
-        if (string.IsNullOrEmpty(docxLevelTextFormat)) {
+        if (string.IsNullOrEmpty(docxLevelTextFormat))
+        {
             logger.LogDebug("empty number");
             return "";
         }
-        if (string.IsNullOrWhiteSpace(docxLevelTextFormat)) {    // EWCA/Civ/2015/1262, WHC/Ch/2008/1978
+
+        if (string.IsNullOrWhiteSpace(docxLevelTextFormat))
+        {
+            // EWCA/Civ/2015/1262, WHC/Ch/2008/1978
             logger.LogDebug("whitespace number: \"{WhitespaceNumber}\"", docxLevelTextFormat);
             return docxLevelTextFormat;
         }
-        if (!docxLevelTextFormat.Contains('%')) {    // EWCA/Civ/2003/1769
+
+        if (!docxLevelTextFormat.Contains('%'))
+        {
+            // EWCA/Civ/2003/1769
             logger.LogDebug("static number: \"{StaticNumber}\"", docxLevelTextFormat);
             return docxLevelTextFormat;
         }
@@ -275,123 +348,167 @@ class Numbering2 {
 
         return FormatN(n, lvl.NumberingFormat.Val.Value);
     }
-    
-    internal static int GetAbstractStart(MainDocumentPart main, int absNumId, int ilvl) {
-        AbstractNum abs = main.NumberingDefinitionsPart.Numbering.ChildElements
-            .OfType<AbstractNum>()
-            .Where(a => a.AbstractNumberId.Value == absNumId)
-            .First();
-        Level level = abs.ChildElements
-            .OfType<Level>()
-            .Where(l => l.LevelIndex.Value == ilvl)
-            .FirstOrDefault();  // does not exist in EWHC/Ch/2003/2902
+
+    internal static int GetAbstractStart(MainDocumentPart main, int absNumId, int ilvl)
+    {
+        var abs = main.NumberingDefinitionsPart.Numbering.ChildElements
+                      .OfType<AbstractNum>()
+                      .Where(a => a.AbstractNumberId.Value == absNumId)
+                      .First();
+        var level = abs.ChildElements
+                       .OfType<Level>()
+                       .Where(l => l.LevelIndex.Value == ilvl)
+                       .FirstOrDefault(); // does not exist in EWHC/Ch/2003/2902
         return level?.StartNumberingValue?.Val ?? 1;
     }
 
-    private static string FormatN(int n, NumberFormatValues format) {
+    private static string FormatN(int n, NumberFormatValues format)
+    {
         if (format == NumberFormatValues.Decimal)
+        {
             return n.ToString();
+        }
+
         if (format == NumberFormatValues.LowerLetter)
+        {
             return Util.ToLowerLetter(n);
+        }
+
         if (format == NumberFormatValues.UpperLetter)
+        {
             return Util.ToUpperLetter(n);
+        }
+
         if (format == NumberFormatValues.LowerRoman)
+        {
             return Util.ToLowerRoman(n);
+        }
+
         if (format == NumberFormatValues.UpperRoman)
+        {
             return Util.ToUpperRoman(n);
+        }
+
         if (format == NumberFormatValues.DecimalZero)
+        {
             return n.ToString("D2");
-        if (format == NumberFormatValues.None)  // EWHC/Ch/2015/3490
+        }
+
+        if (format == NumberFormatValues.None) // EWHC/Ch/2015/3490
+        {
             return "";
-        throw new Exception("unsupported numbering format: " + format.ToString());
+        }
+
+        throw new Exception("unsupported numbering format: " + format);
     }
 
-    public static string FormatNumberAbstract(int absNumId, int ilvl, int n, MainDocumentPart main) {
-        Level level = Numbering.GetLevelAbstract(main, absNumId, ilvl);
-        NumberFormatValues numFormat = level.NumberingFormat.Val.Value;
-        string lvlText = level.LevelText.Val.Value;
+    public static string FormatNumber(int numId, int ilvl, int n, MainDocumentPart main)
+    {
+        var level = Numbering.GetLevel(main, numId, ilvl);
+        var numFormat = level.NumberingFormat.Val.Value;
+        var lvlText = level.LevelText.Val.Value;
         return Format(n, numFormat, lvlText);
     }
 
-    public static string FormatNumber(int numId, int ilvl, int n, MainDocumentPart main) {
-        Level level = Numbering.GetLevel(main, numId, ilvl);
-        NumberFormatValues numFormat = level.NumberingFormat.Val.Value;
-        string lvlText = level.LevelText.Val.Value;
+    public static string FormatNumber(string name, int ilvl, int n, MainDocumentPart main)
+    {
+        var absNum = Numbering.GetAbstractNum(main, name);
+        var level = absNum.ChildElements.OfType<Level>().Where(l => l.LevelIndex.Value == ilvl).First();
+        var numFormat = level.NumberingFormat.Val.Value;
+        var lvlText = level.LevelText.Val.Value;
         return Format(n, numFormat, lvlText);
     }
 
-    public static string FormatNumber(string name, int ilvl, int n, MainDocumentPart main) {
-        AbstractNum absNum = Numbering.GetAbstractNum(main, name);
-        Level level = absNum.ChildElements.OfType<Level>().Where(l => l.LevelIndex.Value == ilvl).First();
-        NumberFormatValues numFormat = level.NumberingFormat.Val.Value;
-        string lvlText = level.LevelText.Val.Value;
-        return Format(n, numFormat, lvlText);
-    }
-
-    private static string Format(int n, NumberFormatValues numFormat, string lvlText) {
-        string num = FormatN(n, numFormat);
-        Match match = Regex.Match(lvlText, "^%(\\d)$");
+    private static string Format(int n, NumberFormatValues numFormat, string lvlText)
+    {
+        var num = FormatN(n, numFormat);
+        var match = Regex.Match(lvlText, "^%(\\d)$");
         if (match.Success)
+        {
             return num;
+        }
+
         match = Regex.Match(lvlText, "^%(\\d)\\.$");
         if (match.Success)
+        {
             return num + ".";
+        }
+
         match = Regex.Match(lvlText, "^\\(%(\\d)\\)$");
         if (match.Success)
+        {
             return "(" + num + ")";
+        }
+
         match = Regex.Match(lvlText, "^%(\\d)\\)$");
         if (match.Success)
+        {
             return num + ")";
+        }
+
         throw new Exception("unsupported level text: " + lvlText);
     }
 
-    internal static int? GetStartOverride(MainDocumentPart main, int numberingId, int ilvl) {
-        NumberingInstance numbering = Numbering.GetNumbering(main, numberingId);
+    internal static int? GetStartOverride(MainDocumentPart main, int numberingId, int ilvl)
+    {
+        var numbering = Numbering.GetNumbering(main, numberingId);
         return GetStartOverride(numbering, ilvl);
     }
-    private static int? GetStartOverride(NumberingInstance numbering, int ilvl) {
-        LevelOverride over = numbering?.ChildElements.OfType<LevelOverride>()
-            .Where(l => l.LevelIndex.Value == ilvl)
-            .FirstOrDefault();
+
+    private static int? GetStartOverride(NumberingInstance numbering, int ilvl)
+    {
+        var over = numbering?.ChildElements.OfType<LevelOverride>()
+                            .Where(l => l.LevelIndex.Value == ilvl)
+                            .FirstOrDefault();
         return over?.StartOverrideNumberingValue?.Val?.Value;
     }
 
-    internal static int CalculateN(MainDocumentPart main, Paragraph paragraph, int ilvl) {
-        return Numbering3.CalculateN(main, paragraph, ilvl);
-    }
-
     // for REF \w -- see EWHC/Comm/2018/1368
-    public static string GetNumberInFullContext(MainDocumentPart main, Paragraph paragraph) {
-        (int? numId, int ilvl) = Numbering.GetNumberingIdAndIlvl(main, paragraph);
+    public static string GetNumberInFullContext(MainDocumentPart main, Paragraph paragraph)
+    {
+        var (numId, ilvl) = Numbering.GetNumberingIdAndIlvl(main, paragraph);
         if (!numId.HasValue)
+        {
             return null;
-        string formatted = GetLevelIndicatorForParagraph(main, paragraph, numId.Value, ilvl);
-        while (ilvl > 0) {
+        }
+
+        var formatted = GetLevelIndicatorForParagraph(main, paragraph, numId.Value, ilvl);
+        while (ilvl > 0)
+        {
             ilvl -= 1;
-            string higherLevel = Magic3(main, paragraph, numId.Value, ilvl);  // assumes number format involves only one level
+            var higherLevel = Magic3(main, paragraph, numId.Value,
+                ilvl); // assumes number format involves only one level
             formatted = higherLevel + formatted;
         }
+
         return formatted;
     }
+
     /* gets formatting number of parent level (by subtracting 1 from n) */
     /* assumes number format involves only one level */
-    private static string Magic3(MainDocumentPart main, Paragraph paragraph, int numberingId, int baseIlvl) {
-        NumberingInstance instance = Numbering.GetNumbering(main, numberingId);
-        AbstractNum abstractNum = Numbering.GetAbstractNum(main, instance);
-        Int32Value abstractNumberId = abstractNum.AbstractNumberId;
-        Level baseLevel = Numbering.GetLevel(main, numberingId, baseIlvl);
-        LevelText format = baseLevel.LevelText;
-        Match match = Regex.Match(format.Val.Value, "^%(\\d)\\.$");
-        if (match.Success) {
-            int ilvl = int.Parse(match.Groups[1].Value) - 1;
+    private static string Magic3(MainDocumentPart main, Paragraph paragraph, int numberingId, int baseIlvl)
+    {
+        var instance = Numbering.GetNumbering(main, numberingId);
+        var abstractNum = Numbering.GetAbstractNum(main, instance);
+        _ = abstractNum.AbstractNumberId;
+        var baseLevel = Numbering.GetLevel(main, numberingId, baseIlvl);
+        var format = baseLevel.LevelText;
+        var match = Regex.Match(format.Val.Value, "^%(\\d)\\.$");
+        if (match.Success)
+        {
+            var ilvl = int.Parse(match.Groups[1].Value) - 1;
             if (ilvl != baseIlvl)
+            {
                 throw new Exception();
-            Level lvl = Numbering.GetLevel(main, numberingId, ilvl);    // this is redundant
-            int n = Numbering3.CalculateN(main, paragraph, ilvl);
+            }
+
+            var lvl = Numbering.GetLevel(main, numberingId, ilvl); // this is redundant
+            var n = Numbering3.CalculateN(main, paragraph, ilvl);
             n -= 1;
-            string num = FormatN(n, lvl.NumberingFormat.Val.Value);
+            var num = FormatN(n, lvl.NumberingFormat.Val.Value);
             return num + ".";
         }
+
         throw new Exception();
     }
 }
