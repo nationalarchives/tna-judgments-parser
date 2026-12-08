@@ -11,19 +11,23 @@ using Microsoft.Extensions.Logging;
 
 using UK.Gov.NationalArchives.CaseLaw.Parse;
 
-namespace UK.Gov.Legislation.Judgments.Parse {
+namespace UK.Gov.Legislation.Judgments.Parse;
 
-class Inline {
 
-    private static ILogger logger = Logging.Factory.CreateLogger<Parse.Inline>();
+class Inline
+{
 
-    internal static IEnumerable<IInline> MapRunChildren(MainDocumentPart main, Run run) {
+    private static readonly ILogger logger = Logging.Factory.CreateLogger<Parse.Inline>();
+
+    internal static IEnumerable<IInline> MapRunChildren(MainDocumentPart main, Run run)
+    {
         return run.ChildElements
             .Where(e => !(e is RunProperties))
             .Select(e => MapRunChild(main, run.RunProperties, e))
             .Where(i => i is not null);
     }
-    internal static IEnumerable<IInline> MapRunChildren(MainDocumentPart main, OpenXmlUnknownElement run) {
+    internal static IEnumerable<IInline> MapRunChildren(MainDocumentPart main, OpenXmlUnknownElement run)
+    {
         OpenXmlElement rPropsRaw = run.ChildElements.Where(e => e.LocalName == "rPr").FirstOrDefault();
         RunProperties rProps = rPropsRaw is null ? null : new RunProperties2(rPropsRaw);
         return run.ChildElements
@@ -32,8 +36,9 @@ class Inline {
             .Where(i => i is not null);
     }
 
-    internal static IInline MapRunChild(MainDocumentPart main, RunProperties rProps, OpenXmlElement e) {
-        logger.LogTrace($"parsing element: type = { e.GetType().Name }, name = { e.LocalName }");
+    internal static IInline MapRunChild(MainDocumentPart main, RunProperties rProps, OpenXmlElement e)
+    {
+        logger.LogTrace($"parsing element: type = {e.GetType().Name}, name = {e.LocalName}");
         if (e is Text text)
             return new WText(text, rProps);
         if (e is OpenXmlElement && e.LocalName == "t")
@@ -42,7 +47,8 @@ class Inline {
             return new WTab(tab);
         if (e is OpenXmlUnknownElement && e.LocalName == "tab")
             return new WTab(e);
-        if (e is Break br) {
+        if (e is Break br)
+        {
             if (br.Type is not null && br.Type == BreakValues.Page)    // [2023] EWHC 323 (Ch)
                 return null;
             // if (br.Type == BreakValues.Column)   // ?
@@ -55,7 +61,7 @@ class Inline {
             return new WText(hyphen, rProps);
         if (e.LocalName == "noBreakHyphen") // EWHC/Admin/2007/2606
             return WText.MakeHyphen(rProps);
-        if (e is SoftHyphen soft)
+        if (e is SoftHyphen)
             return null;
         if (e is FootnoteReference)
             logger.LogDebug("footnote reference");
@@ -65,21 +71,24 @@ class Inline {
             logger.LogDebug("endnote reference");
         if (e is EndnoteReference en)
             return new WFootnote(main, en);
-        if (e is Drawing draw) {
+        if (e is Drawing draw)
+        {
             var resolver = DrawingResolver.Current;
-            int drawingIndex = resolver?.NextDrawingIndex() ?? -1;
+            var drawingIndex = resolver?.NextDrawingIndex() ?? -1;
             IInline img = WImageRef.Make(main, draw);
             if (img != null) return img;
             return resolver?.TryResolveUnrenderedDrawing(draw, rProps, drawingIndex)
                 ?? new WImageRef(main, draw);
         }
-        if (e is Picture pict) {
+        if (e is Picture pict)
+        {
             // look for text box?
             return WImageRef.Make(main, pict);
         }
         if (e is OpenXmlUnknownElement && e.LocalName == "pict" && e.NamespaceUri == "http://schemas.openxmlformats.org/wordprocessingml/2006/main") // ukftt/grc/2023/782
             return WImageRef.Make(main, new Picture(e.OuterXml));
-        if (e.LocalName == "object") {
+        if (e.LocalName == "object")
+        {
             DocumentFormat.OpenXml.Vml.Shape shape = e.ChildElements.OfType<DocumentFormat.OpenXml.Vml.Shape>().FirstOrDefault();
             if (shape is not null)
                 return new WImageRef(main, shape);
@@ -110,35 +119,4 @@ class Inline {
             return new WTab(pTab);
         throw new Exception(e.OuterXml);
     }
-
-    private static bool IsDuplicateSumAboveField(List<OpenXmlElement> withinField, BidirectionalEnumerator<OpenXmlElement> enumerator) {
-        if (withinField.Count != 2)
-            return false;
-        var first = withinField[0];
-        if (!Fields.IsFieldCode(first))
-            return false;
-        if (Fields.GetFieldCode(first) != " =SUM(ABOVE) ")
-            return false;
-        var second = withinField[1];
-        if (!Fields.IsFieldSeparater(second))
-            return false;
-        if (!enumerator.MoveNext())
-            return false;
-        var next = enumerator.Current;
-        if (!Fields.IsFieldStart(next)) {
-            enumerator.MovePrevious();
-            return false;
-        }
-        if (!enumerator.MoveNext()) {
-            enumerator.MovePrevious();
-            return false;
-        }
-        var nextNext = enumerator.Current;
-        enumerator.MovePrevious();
-        enumerator.MovePrevious();
-        return Fields.IsFieldCode(nextNext) && Fields.GetFieldCode(nextNext) == " =SUM(ABOVE) ";
-    }
-
-}
-
 }
