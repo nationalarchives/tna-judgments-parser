@@ -179,6 +179,11 @@ internal class BlockListItem : IBlock
     public required IEnumerable<BlockListItem> Children { get; internal init; }
 
     /// <summary>
+    /// The closing words of the nested list formed by <see cref="Children"/>, if any.
+    /// </summary>
+    public WLine? WrapUp { get; internal init; }
+
+    /// <summary>
     /// Attempts to parse a <c>BlockListItem</c> from the current line of the <paramref name="parser"/>.
     /// </summary>
     /// <param name="parser">The parser.</param>
@@ -221,6 +226,7 @@ internal class BlockListItem : IBlock
         // Eventually, we should handle additional blocks belonging to the intro
         // such as extra paragraphs, quoted structures, tables, and images.
         IList<BlockListItem> children = [];
+        WLine? wrapUp = null;
         var leaderIndent = OptimizedParser.GetEffectiveIndent(firstLine);
 
         while (!parser.IsAtEnd())
@@ -237,15 +243,25 @@ internal class BlockListItem : IBlock
             if (!isRightOfLeader && !nextLine.HasGreaterNumberingLevelThan(firstLine))
                 break;
 
-            if (parser.Match(BlockListItem.Parse) is BlockListItem blockListItem)
-                children.Add(blockListItem);
-            else
+            var save = parser.Save();
+            if (parser.Match(BlockListItem.Parse) is not BlockListItem blockListItem)
                 break;
+
+            // An unnumbered line with no children of its own, straight after a numbered item of
+            // the nested list, is that list's closing words and ends it (LCO-5193).
+            if (children.Count > 0 && children[^1].Number is not null
+                && blockListItem.Number is null && !blockListItem.Children.Any())
+            {
+                parser.Restore(save);
+                wrapUp = parser.Advance() as WLine;
+                break;
+            }
+            children.Add(blockListItem);
         }
 
         if (intro.Count == 0)
             return null;
-        return new BlockListItem { Number = number, Intro = intro, Children = children };
+        return new BlockListItem { Number = number, Intro = intro, Children = children, WrapUp = wrapUp };
     }
 
     /// <summary>

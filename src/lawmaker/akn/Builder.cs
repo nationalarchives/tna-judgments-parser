@@ -655,6 +655,15 @@ partial class Builder(Document bill, LanguageService languageService) : AkN.Buil
             }
             // Handle nested blockList children
             AddBlocks(blockListElement, item.Children);
+            if (item.WrapUp is not null)
+            {
+                XmlElement listWrapUpElement = CreateAndAppend("listWrapUp", blockListElement);
+                ContainingParagraphStyle = item.WrapUp.Style;
+                paragraphEmphasis = WholeParagraphEmphasis(item.WrapUp);
+                AddInlines(listWrapUpElement, item.WrapUp.Contents);
+                ContainingParagraphStyle = null;
+                paragraphEmphasis = null;
+            }
         }
         else
             AddBlocks(itemElement, item.Intro);
