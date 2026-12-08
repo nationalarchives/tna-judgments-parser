@@ -5,6 +5,7 @@ namespace UK.Gov.Legislation.Lawmaker;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+
 using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.NationalArchives.CaseLaw.Parse;
@@ -41,7 +42,7 @@ class BlockList : IBlock
     /// <returns>The transformed collection.</returns>
     public static IEnumerable<IBlock> ParseFrom(IParser<IBlock> parser)
     {
-        List<IBlock> enrichedBlocks = new List<IBlock>();
+        var enrichedBlocks = new List<IBlock>();
         // save first for later
         IBlock? first = parser.Current();
 
@@ -98,7 +99,7 @@ class BlockList : IBlock
         // Identify the 'leader' - the line immediately preceding the first BlockList item.
         // We expect all BlockList items to be indented further than the leader.
         WLine? leader = null;
-        float leaderIndent = 0f;
+        var leaderIndent = 0f;
         if (parser.Peek(-1) is WLine prevLine)
         {
             leader = prevLine;
@@ -118,8 +119,8 @@ class BlockList : IBlock
                 break;
 
             // BlockListItem child must have greater indent than leader.
-            float threshold = 0.1f;
-            float childIndent = OptimizedParser.GetEffectiveIndent(currentLine);
+            var threshold = 0.1f;
+            var childIndent = OptimizedParser.GetEffectiveIndent(currentLine);
             if (leader is not null && !(childIndent - leaderIndent > threshold))
                 break;
 
@@ -220,7 +221,7 @@ internal class BlockListItem : IBlock
         // Eventually, we should handle additional blocks belonging to the intro
         // such as extra paragraphs, quoted structures, tables, and images.
         IList<BlockListItem> children = [];
-        float leaderIndent = OptimizedParser.GetEffectiveIndent(firstLine);
+        var leaderIndent = OptimizedParser.GetEffectiveIndent(firstLine);
 
         while (!parser.IsAtEnd())
         {
@@ -230,9 +231,9 @@ internal class BlockListItem : IBlock
 
             // Nested BlockListItems must be indented further than their parent,
             // or have a greater numbering level.
-            float threshold = 0.1f;
-            float currentIndent = OptimizedParser.GetEffectiveIndent(nextLine);
-            bool isRightOfLeader = currentIndent - leaderIndent > threshold;
+            var threshold = 0.1f;
+            var currentIndent = OptimizedParser.GetEffectiveIndent(nextLine);
+            var isRightOfLeader = currentIndent - leaderIndent > threshold;
             if (!isRightOfLeader && !nextLine.HasGreaterNumberingLevelThan(firstLine))
                 break;
 
