@@ -99,6 +99,9 @@ public class TestRestrictionsEnricher : ParserTestBase
     [InlineData("IN ", "CONFIDENCE")]
     [InlineData("This Judgment was delivered in private. The judge has given leave for this version to be published.")]
     [InlineData("This Judgment was delivered ", "in private. The judge has given leave for this version to be published.")]
+    [InlineData("Reporting Restrictions Apply")]
+    [InlineData("REPORTING RESTRICTIONS APPLY")]
+    [InlineData("reporting restrictions apply to this case")]
     public void Enrich_TopRestrictionTextAsFirstLine_WrapsItInRestriction(params string[] runs)
     {
         var restriction = TextLine(runs);

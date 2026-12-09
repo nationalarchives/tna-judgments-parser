@@ -61,9 +61,19 @@ internal partial class RestrictionsEnricher : Enricher
 
         var content = line.NormalizedContent;
 
-        return content == "IN CONFIDENCE"
-            || content.StartsWith("This Judgment was delivered in private.");
+        return InConfidenceRegex().IsMatch(content)
+            || DeliveredInPrivateRegex().IsMatch(content)
+            || ReportingRestrictionsApplyRegex().IsMatch(content);
     }
+
+    [GeneratedRegex(@"^In\s*Confidence$", RegexOptions.IgnoreCase)]
+    private static partial Regex InConfidenceRegex();
+
+    [GeneratedRegex(@"^This\s*Judgment\s*was\s*delivered\s*in\s*private\.", RegexOptions.IgnoreCase)]
+    private static partial Regex DeliveredInPrivateRegex();
+
+    [GeneratedRegex(@"^Reporting\s*Restrictions\s*Apply", RegexOptions.IgnoreCase)]
+    private static partial Regex ReportingRestrictionsApplyRegex();
 
     /// <summary>
     /// Any line in a document that indicates a restriction.
@@ -74,10 +84,19 @@ internal partial class RestrictionsEnricher : Enricher
     {
         var content = line.NormalizedContent;
 
-        return content.StartsWith("If this Transcript is to be reported or published, there is a requirement to ")
-            || content.StartsWith(
-                "WARNING: reporting restrictions may apply to the contents transcribed in this document");
+        return TranscriptWarningRegex().IsMatch(content)
+            || ReportingRestrictionsWarningRegex().IsMatch(content);
     }
+
+    [GeneratedRegex(
+        @"^If\s*this\s*Transcript\s*is\s*to\s*be\s*reported\s*or\s*published,\s*there\s*is\s*a\s*requirement\s*to\b",
+        RegexOptions.IgnoreCase)]
+    private static partial Regex TranscriptWarningRegex();
+
+    [GeneratedRegex(
+        @"^WARNING:\s*reporting\s*restrictions\s*may\s*apply\s*to\s*the\s*contents\s*transcribed\s*in\s*this\s*document",
+        RegexOptions.IgnoreCase)]
+    private static partial Regex ReportingRestrictionsWarningRegex();
 
     private static bool IsRed(WLine line)
     {
@@ -119,7 +138,7 @@ internal partial class RestrictionsEnricher : Enricher
         var enrichedCell = new WCell(firstCell!.Row, firstCell.Props,
             [new WRestriction(firstLine), .. firstCellContents[1..]]);
 
-        var enrichedRow = new WRow(table, firstRow.TablePropertyExceptions, firstRow.Properties,
+        var enrichedRow = new WRow(table, firstRow!.TablePropertyExceptions, firstRow.Properties,
             [enrichedCell, .. firstRow.TypedCells[1..]]);
 
         enrichedTable = new WTable(table.Main, table.Properties, table.Grid,
