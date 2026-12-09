@@ -1,5 +1,8 @@
+#nullable enable
+
 using System;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Linq;
 using System.Text.RegularExpressions;
 
@@ -9,101 +12,82 @@ internal partial class RestrictionsEnricher : Enricher
 {
     internal override IEnumerable<IBlock> Enrich(IEnumerable<IBlock> blocks)
     {
-        if (!blocks.Any())
-        {
-            return blocks;
-        }
-
-        var contents = new List<IBlock>();
-        var enumerator = blocks.GetEnumerator();
+        var enrichedBlocks = new List<IBlock>();
         var found = false;
         var skipped = false;
-        while (enumerator.MoveNext())
+        foreach (var block in blocks)
         {
-            var block = enumerator.Current;
-            if (IsRestriction(block))
+            switch (block)
             {
-                found = true;
-                var restriction = new WRestriction((WLine)block);
-                contents.Add(restriction);
-                continue;
+                case WLine line when IsRestriction(line) || (!skipped && IsTopRestriction(line)):
+                    {
+                        found = true;
+                        var restriction = new WRestriction(line);
+                        enrichedBlocks.Add(restriction);
+                        break;
+                    }
+                case WTable table when TryEnrichTableWithRestriction(table, out var enrichedTable):
+                    {
+                        found = true;
+                        enrichedBlocks.Add(enrichedTable);
+                        break;
+                    }
+                default:
+                    enrichedBlocks.Add(block);
+                    skipped = true;
+                    break;
             }
-
-            if (!skipped && IsTopRestriction(block))
-            {
-                found = true;
-                var restriction = new WRestriction((WLine)block);
-                contents.Add(restriction);
-                continue;
-            }
-
-            if (IsTableWithRestriction(block))
-            {
-                found = true;
-                var enriched = EnrichTableWithRestriction(block);
-                contents.Add(enriched);
-                continue;
-            }
-
-            contents.Add(block);
-            skipped = true;
         }
 
         if (found)
         {
-            return contents;
+            return enrichedBlocks;
         }
 
         return blocks;
     }
 
-    private static bool IsTopRestriction(IBlock block)
+    /// <summary>
+    /// The first line in a document has a wider range of ways to indicate a restriction.
+    /// </summary>
+    /// <param name="line"></param>
+    /// <returns></returns>
+    private static bool IsTopRestriction(WLine line)
     {
-        if (IsRestriction(block))
-        {
-            return true;
-        }
-
-        if (block is not WLine line)
-        {
-            return false;
-        }
-
-        if (line.Style == "CourtOrder")
-        {
-            return true;
-        }
-
-        var color = ((ILine)line).GetCSSStyles().GetValueOrDefault("color");
-        if (IsRed(color))
-        {
-            return true;
-        }
-
-        if (line.Contents.Count() != 1)
-        {
-            return false;
-        }
-
-        var first = line.Contents.First();
-        if (first is not IFormattedText text)
-        {
-            return false;
-        }
-
-        color = text.GetCSSStyles(null).GetValueOrDefault("color");
-        if (IsRed(color))
+        if (line.Style == "CourtOrder" || IsRed(line))
         {
             return true;
         }
 
         var content = line.NormalizedContent;
-        if (content == "IN CONFIDENCE")
+
+        return content == "IN CONFIDENCE"
+            || content.StartsWith("This Judgment was delivered in private.");
+    }
+
+    /// <summary>
+    /// Any line in a document that indicates a restriction.
+    /// </summary>
+    /// <param name="line"></param>
+    /// <returns></returns>
+    private static bool IsRestriction(WLine line)
+    {
+        var content = line.NormalizedContent;
+
+        return content.StartsWith("If this Transcript is to be reported or published, there is a requirement to ")
+            || content.StartsWith(
+                "WARNING: reporting restrictions may apply to the contents transcribed in this document");
+    }
+
+    private static bool IsRed(WLine line)
+    {
+        var lineCssStyles = ((ILine)line).GetCSSStyles();
+        if (ContainsRedStyle(lineCssStyles))
         {
             return true;
         }
 
-        if (content.StartsWith("This Judgment was delivered in private."))
+        if (line.Contents.ToArray() is [IFormattedText text] && ContainsRedStyle(text.GetCSSStyles(null)))
         {
             return true;
         }
@@ -111,75 +95,41 @@ internal partial class RestrictionsEnricher : Enricher
         return false;
     }
 
-    private static bool IsRestriction(IBlock block)
+    private static bool ContainsRedStyle(Dictionary<string, string> cssStyles)
     {
-        if (block is not WLine line)
-        {
-            return false;
-        }
+        var colour = cssStyles.GetValueOrDefault("color");
 
-        var content = line.NormalizedContent;
-        if (content.StartsWith("If this Transcript is to be reported or published, there is a requirement to "))
-        {
-            return true;
-        }
-
-        if (content.StartsWith(
-                "WARNING: reporting restrictions may apply to the contents transcribed in this document"))
-        {
-            return true;
-        }
-
-        return false;
+        return colour is not null && RedRegex().IsMatch(colour);
     }
 
-    private static bool IsRed(string color)
-    {
-        if (color is null)
-        {
-            return false;
-        }
-
-        if (color.Equals("red", StringComparison.OrdinalIgnoreCase))
-        {
-            return true;
-        }
-
-        return RedRegex().IsMatch(color);
-    }
-
-    [GeneratedRegex("^[1-9A-F][0-9A-F]0{4}$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^(?:red|[1-9A-F][0-9A-F]0{4})$", RegexOptions.IgnoreCase)]
     private static partial Regex RedRegex();
 
-
-    private static bool IsTableWithRestriction(IBlock block)
+    private static bool TryEnrichTableWithRestriction(WTable table, [NotNullWhen(true)] out WTable? enrichedTable)
     {
-        if (block is not WTable table)
+        var firstRow = table.TypedRows.FirstOrDefault();
+        var firstCell = firstRow?.TypedCells.FirstOrDefault();
+        var firstCellContents = firstCell?.Contents?.ToArray();
+        if (firstCellContents?.FirstOrDefault() is not WLine firstLine || !IsRestriction(firstLine))
         {
+            enrichedTable = null;
             return false;
         }
 
-        var first = table.Rows.FirstOrDefault()?.Cells.FirstOrDefault()?.Contents.FirstOrDefault();
-        return IsRestriction(first);
-    }
+        var enrichedCell = new WCell(firstCell!.Row, firstCell.Props,
+            [new WRestriction(firstLine), .. firstCellContents[1..]]);
 
-    private static ITable EnrichTableWithRestriction(IBlock block)
-    {
-        var table = (WTable)block;
-        var firstRow = table.TypedRows.First();
-        var firstCell = firstRow.TypedCells.First();
-        var firstLine = (WLine)firstCell.Contents.First();
-        var restriction = new WRestriction(firstLine);
-        return new WTable(table.Main, table.Properties, table.Grid, table.TypedRows.Skip(1).Prepend(
-            new WRow(firstRow.Table, firstRow.TablePropertyExceptions, firstRow.Properties, firstRow.TypedCells.Skip(1)
-                .Prepend(
-                    new WCell(firstCell.Row, firstCell.Props, firstCell.Contents.Skip(1).Prepend(restriction))
-                ))
-        ));
+        var enrichedRow = new WRow(table, firstRow.TablePropertyExceptions, firstRow.Properties,
+            [enrichedCell, .. firstRow.TypedCells[1..]]);
+
+        enrichedTable = new WTable(table.Main, table.Properties, table.Grid,
+            [enrichedRow, .. table.TypedRows[1..]]);
+
+        return true;
     }
 
     protected override IEnumerable<IInline> Enrich(IEnumerable<IInline> line)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 }

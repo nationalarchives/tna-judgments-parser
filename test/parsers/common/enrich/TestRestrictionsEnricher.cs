@@ -96,25 +96,29 @@ public class TestRestrictionsEnricher : ParserTestBase
 
     [Theory]
     [InlineData("IN CONFIDENCE")]
+    [InlineData("IN ", "CONFIDENCE")]
     [InlineData("This Judgment was delivered in private. The judge has given leave for this version to be published.")]
-    public void Enrich_TopRestrictionTextAsFirstLine_WrapsItInRestriction(string text)
+    [InlineData("This Judgment was delivered ", "in private. The judge has given leave for this version to be published.")]
+    public void Enrich_TopRestrictionTextAsFirstLine_WrapsItInRestriction(params string[] runs)
     {
-        var restriction = TextLine(text);
+        var restriction = TextLine(runs);
         var following = TextLine("Case No: KB-2024-000001");
 
         var result = RestrictionsEnricher.Enrich([restriction, following]).ToArray();
 
         result.Length.ShouldBe(2);
-        result[0].ShouldBeOfType<WRestriction>().NormalizedContent.ShouldBe(text);
+        result[0].ShouldBeOfType<WRestriction>().NormalizedContent.ShouldBe(string.Concat(runs));
         result[1].ShouldBeSameAs(following);
     }
 
     [Theory]
     [InlineData("IN CONFIDENCE")]
+    [InlineData("IN ", "CONFIDENCE")]
     [InlineData("This Judgment was delivered in private. The judge has given leave for this version to be published.")]
-    public void Enrich_TopRestrictionTextAfterOtherLine_LeavesItUnchanged(string text)
+    [InlineData("This Judgment was delivered ", "in private. The judge has given leave for this version to be published.")]
+    public void Enrich_TopRestrictionTextAfterOtherLine_LeavesItUnchanged(params string[] runs)
     {
-        IBlock[] input = [TextLine("Case No: KB-2024-000001"), TextLine(text)];
+        IBlock[] input = [TextLine("Case No: KB-2024-000001"), TextLine(runs)];
 
         var result = RestrictionsEnricher.Enrich(input);
 
@@ -193,6 +197,7 @@ public class TestRestrictionsEnricher : ParserTestBase
     [InlineData("0000ff")]
     [InlineData("ff0001")]
     [InlineData("0f0000")]
+    [InlineData("")]
     public void Enrich_SingleNonRedRunAsFirstLine_LeavesItUnchanged(string colour)
     {
         IBlock[] input = [ColouredLine("Anonymity order in force.", colour)];
