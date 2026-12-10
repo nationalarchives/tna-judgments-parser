@@ -100,18 +100,7 @@ internal partial class RestrictionsEnricher : Enricher
 
     private static bool IsRed(WLine line)
     {
-        var lineCssStyles = ((ILine)line).GetCSSStyles();
-        if (ContainsRedStyle(lineCssStyles))
-        {
-            return true;
-        }
-
-        if (line.Contents.ToArray() is [IFormattedText text] && ContainsRedStyle(text.GetCSSStyles(null)))
-        {
-            return true;
-        }
-
-        return false;
+        return line.Contents.ToArray() is [IFormattedText text] && ContainsRedStyle(text.GetCSSStyles(null));
     }
 
     private static bool ContainsRedStyle(Dictionary<string, string> cssStyles)
