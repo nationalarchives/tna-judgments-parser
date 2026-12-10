@@ -114,7 +114,7 @@ internal partial class RestrictionsEnricher : Enricher
         return colour is not null && RedRegex().IsMatch(colour);
     }
 
-    [GeneratedRegex("^(?:red|[1-9A-F][0-9A-F]0{4})$", RegexOptions.IgnoreCase)]
+    [GeneratedRegex("^(?:red|#?[1-9A-F][0-9A-F]0{4})$", RegexOptions.IgnoreCase)]
     private static partial Regex RedRegex();
 
     private static bool TryEnrichTableWithRestriction(WTable table, [NotNullWhen(true)] out WTable? enrichedTable)

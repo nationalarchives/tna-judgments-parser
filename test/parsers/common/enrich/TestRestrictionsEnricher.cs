@@ -187,6 +187,8 @@ public class TestRestrictionsEnricher : ParserTestBase
     [InlineData("RED")]
     [InlineData("ff0000")]
     [InlineData("c00000")]
+    [InlineData("FF0000")]
+    [InlineData("#FF0000")]
     public void Enrich_SingleRedRunAsFirstLine_WrapsItInRestriction(string colour)
     {
         var redLine = ColouredLine("Anonymity order in force.", colour);
