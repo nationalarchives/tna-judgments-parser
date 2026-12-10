@@ -100,12 +100,16 @@ internal partial class RestrictionsEnricher : Enricher
 
     private static bool IsRed(WLine line)
     {
-        return line.Contents.ToArray() is [IFormattedText text] && ContainsRedStyle(text.GetCSSStyles(null));
+        var visibleText = line.Contents.OfType<IFormattedText>()
+                              .Where(text => !string.IsNullOrWhiteSpace(text.Text))
+                              .ToArray();
+
+        return visibleText.Length > 0 && visibleText.All(IsRed);
     }
 
-    private static bool ContainsRedStyle(Dictionary<string, string> cssStyles)
+    private static bool IsRed(IFormattedText text)
     {
-        var colour = cssStyles.GetValueOrDefault("color");
+        var colour = text.GetCSSStyles(null).GetValueOrDefault("color");
 
         return colour is not null && RedRegex().IsMatch(colour);
     }

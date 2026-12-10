@@ -4,6 +4,8 @@ using System.Linq;
 
 using DocumentFormat.OpenXml.Wordprocessing;
 
+using Moq;
+
 using Shouldly;
 
 using UK.Gov.Legislation.Judgments;
@@ -208,6 +210,61 @@ public class TestRestrictionsEnricher : ParserTestBase
         var result = RestrictionsEnricher.Enrich(input);
 
         result.ShouldBeSameAs(input);
+    }
+
+    [Theory]
+    [InlineData]
+    [InlineData(" ", "\t")]
+    public void Enrich_BlankFirstLine_LeavesItUnchanged(params string[] runs)
+    {
+        IBlock[] input = [TextLine(runs)];
+
+        var result = RestrictionsEnricher.Enrich(input);
+
+        result.ShouldBeSameAs(input);
+    }
+
+    [Fact]
+    public void Enrich_AllRunsRedAsFirstLine_WrapsItInRestriction()
+    {
+        var redLine = new WLine(LineTemplate, [ColouredText("Anonymity order ", "red"), ColouredText("in force.", "red")]);
+
+        var result = RestrictionsEnricher.Enrich([redLine]).ToArray();
+
+        result.ShouldHaveSingleItem().ShouldBeOfType<WRestriction>();
+    }
+
+    [Fact]
+    public void Enrich_RedRunsSeparatedByUncolouredWhitespaceAsFirstLine_WrapsItInRestriction()
+    {
+        var redLine = new WLine(LineTemplate,
+            [ColouredText("Anonymity order", "red"), new WText(" ", null), ColouredText("in force.", "red")]);
+
+        var result = RestrictionsEnricher.Enrich([redLine]).ToArray();
+
+        result.ShouldHaveSingleItem().ShouldBeOfType<WRestriction>();
+    }
+
+    [Fact]
+    public void Enrich_RedRunsSeparatedByTabAsFirstLine_WrapsItInRestriction()
+    {
+        var redLine = new WLine(LineTemplate,
+            [ColouredText("Anonymity order", "red"), Tab(), ColouredText("in force.", "red")]);
+
+        var result = RestrictionsEnricher.Enrich([redLine]).ToArray();
+
+        result.ShouldHaveSingleItem().ShouldBeOfType<WRestriction>();
+    }
+
+    [Fact]
+    public void Enrich_RedRunAfterImageAsFirstLine_WrapsItInRestriction()
+    {
+        var redLine = new WLine(LineTemplate,
+            [Mock.Of<IImageRef>(), ColouredText("Anonymity order in force.", "red")]);
+
+        var result = RestrictionsEnricher.Enrich([redLine]).ToArray();
+
+        result.ShouldHaveSingleItem().ShouldBeOfType<WRestriction>();
     }
 
     [Fact]
