@@ -49,7 +49,9 @@ public partial class LegislationParser
         frames.PushScheduleContext();
         var scheduleBodyStartLine = (WLine)Body[i - 1];
         List<IBlock> contents = ParseLeafContents(scheduleBodyStartLine);
-        if (contents.Count > 0)
+        if (contents.Count > 0 && ParseScheduleBranchChildrenAfterIntro() is { Count: > 0 } childrenAfterIntro)
+            schedule = new ScheduleBranch { Number = number, Heading = heading, ReferenceNote = referenceNote, Intro = contents, Children = childrenAfterIntro };
+        else if (contents.Count > 0)
             schedule = new ScheduleLeaf { Number = number, Heading = heading, ReferenceNote = referenceNote, Contents = contents };
         else
         {
@@ -167,6 +169,24 @@ public partial class LegislationParser
             if (IsEndOfQuotedStructure(next))
                 break;
         }
+        return children;
+    }
+
+    /// <summary>
+    /// When a schedule's opening content is followed immediately by a grouping provision
+    /// (such as an italic heading or a Part), parses the groupings that follow so the
+    /// opening content can become the schedule's intro (LCO-5196).
+    /// </summary>
+    /// <returns>The child divisions, or an empty list if no grouping follows the content.</returns>
+    private List<IDivision> ParseScheduleBranchChildrenAfterIntro()
+    {
+        HContainer? peek = PeekGroupingProvision();
+        if (peek is null || !Schedule.IsValidChild(peek))
+            return [];
+        var save = i;
+        List<IDivision> children = ParseScheduleBranchChildren();
+        if (children.Count == 0)
+            i = save;
         return children;
     }
 
