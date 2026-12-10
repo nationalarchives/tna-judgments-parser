@@ -14,28 +14,18 @@ internal partial class RestrictionsEnricher : Enricher
     {
         var enrichedBlocks = new List<IBlock>();
         var found = false;
-        var skipped = false;
+        var isTopLevel = true;
         foreach (var block in blocks)
         {
-            switch (block)
+            if (TryEnrichBlock(block, isTopLevel, out var restriction))
             {
-                case WLine line when IsRestriction(line) || (!skipped && IsTopRestriction(line)):
-                    {
-                        found = true;
-                        var restriction = new WRestriction(line);
-                        enrichedBlocks.Add(restriction);
-                        break;
-                    }
-                case WTable table when TryEnrichTableWithRestriction(table, out var enrichedTable):
-                    {
-                        found = true;
-                        enrichedBlocks.Add(enrichedTable);
-                        break;
-                    }
-                default:
-                    enrichedBlocks.Add(block);
-                    skipped = true;
-                    break;
+                enrichedBlocks.Add(restriction);
+                found = true;
+            }
+            else
+            {
+                enrichedBlocks.Add(block);
+                isTopLevel = false;
             }
         }
 
@@ -45,6 +35,29 @@ internal partial class RestrictionsEnricher : Enricher
         }
 
         return blocks;
+    }
+
+    internal static bool TryEnrichBlock(IBlock block, bool isTopLevel,
+        [NotNullWhen(true)] out IBlock? enrichedWithRestriction)
+    {
+        switch (block)
+        {
+            case WLine line when IsRestriction(line) || (isTopLevel && IsTopRestriction(line)):
+                {
+                    enrichedWithRestriction = new WRestriction(line);
+                    return true;
+                }
+            case WTable table when TryEnrichTableWithRestriction(table, out var enrichedTable):
+                {
+                    enrichedWithRestriction = enrichedTable;
+                    return true;
+                }
+            default:
+                {
+                    enrichedWithRestriction = null;
+                    return false;
+                }
+        }
     }
 
     /// <summary>
