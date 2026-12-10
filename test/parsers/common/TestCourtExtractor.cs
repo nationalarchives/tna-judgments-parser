@@ -1,7 +1,5 @@
 #nullable enable
 
-namespace test.parsers.common;
-
 using System;
 
 using Microsoft.Extensions.Time.Testing;
@@ -12,12 +10,13 @@ using UK.Gov.Legislation.Judgments.Parse;
 
 using Xunit;
 
+namespace test.parsers.common;
 
 public class TestCourtExtractor
 {
-    readonly FakeTimeProvider fakeTimeProvider;
+    private readonly FakeTimeProvider fakeTimeProvider;
 
-    readonly CourtExtractor courtExtractor;
+    private readonly CourtExtractor courtExtractor;
 
     public TestCourtExtractor()
     {
@@ -37,7 +36,9 @@ public class TestCourtExtractor
     [InlineData("[2026] EWHC 2142 (BP)", 2026, 10, 01, "EWHC-BPD")]
     [InlineData("[2026] EWHC 2142 (BP)", 2026, 09, 30, "EWHC-BPD")]
     [InlineData("[2026] UKFTT 1104 (HESC)", 2026, 10, 01, "UKFTT-HESC")]
-    public void FromCitationAndDate_WithDecisionDate_ReturnsExpectedCourtCode(string citation, int year, int month, int day, string expectedCourtCode)
+    [InlineData("[2026] EWHC 1234 (Admin)", 2026, 12, 10, "EWHC-KBD-Admin")]
+    public void FromCitationAndDate_WithDecisionDate_ReturnsExpectedCourtCode(string citation, int year, int month,
+        int day, string expectedCourtCode)
     {
         var decisionDate = new DateOnly(year, month, day);
 
@@ -74,7 +75,9 @@ public class TestCourtExtractor
     [InlineData("[2026] EWHC 2142 (BP)", 2026, 10, 01, "EWHC-BPD")]
     [InlineData("[2026] EWHC 2142 (BP)", 2026, 09, 30, "EWHC-BPD")]
     [InlineData("[2026] UKFTT 1104 (HESC)", 2026, 10, 01, "UKFTT-HESC")]
-    public void FromCitationAndDate_NoDecisionDate_ReturnsExpectedCourtCode(string citation, int year, int month, int day, string expectedCourtCode)
+    [InlineData("[2026] EWHC 1234 (Admin)", 2026, 12, 10, "EWHC-KBD-Admin")]
+    public void FromCitationAndDate_NoDecisionDate_ReturnsExpectedCourtCode(string citation, int year, int month,
+        int day, string expectedCourtCode)
     {
         var now = new DateTimeOffset(year, month, day, 0, 0, 0, TimeSpan.Zero);
         fakeTimeProvider.AdjustTime(now);
