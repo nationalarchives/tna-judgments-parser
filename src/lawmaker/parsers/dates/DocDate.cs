@@ -4,9 +4,11 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
-using static  UK.Gov.Legislation.Lawmaker.XmlNamespaces;
+
+using static UK.Gov.Legislation.Lawmaker.XmlNamespaces;
 
 namespace UK.Gov.Legislation.Lawmaker.Date;
+
 public abstract partial record DocDate() : IBuildable<XNode>
 {
     public abstract XNode? Build(Document document);
@@ -26,25 +28,26 @@ public abstract partial record DocDate() : IBuildable<XNode>
     public static DocDate ToDate(string? text, ReferenceKey key)
     {
         if (string.IsNullOrEmpty(text)) return new NoDate();
-        // Remove ordinal suffix from date if there is one
+        // Strip the ordinal suffix for parsing only; the original text (with
+        // its suffix) is preserved below as the displayed docDate text.
+        var parseableText = text;
         Match match = OrdinalPostfix().Match(text);
         if (match.Success)
         {
-            // Extract the numeric day and remove the suffix from the original string
-            text = text.Replace(match.Value, match.Groups[1].Value);
+            parseableText = text.Replace(match.Value, match.Groups[1].Value);
         }
 
-        if (PlaceholderRegex().IsMatch(text))
+        if (PlaceholderRegex().IsMatch(parseableText))
         {
             return new PlaceholderDate();
         }
 
         foreach (CultureInfo culture in cultures)
         {
-            foreach (string format in formats.Keys)
+            foreach (var format in formats.Keys)
             {
                 if (DateTime.TryParseExact(
-                    text,
+                    parseableText,
                     format,
                     culture,
                     DateTimeStyles.None,
@@ -57,7 +60,8 @@ public abstract partial record DocDate() : IBuildable<XNode>
         if (string.IsNullOrEmpty(text?.Trim()))
         {
             return new NoDate();
-        } else
+        }
+        else
         {
             return new UnknownDate(text);
         }
@@ -65,7 +69,7 @@ public abstract partial record DocDate() : IBuildable<XNode>
 
     // "***" is a placeholder for dates
     // We check for 2 or more for safety
-    [GeneratedRegex( @"\*\*\**")]
+    [GeneratedRegex(@"\*\*\**")]
     private static partial Regex PlaceholderRegex();
 
     [GeneratedRegex(@"(\d+)(st|nd|rd|th)")]

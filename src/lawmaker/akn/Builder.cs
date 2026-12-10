@@ -401,12 +401,18 @@ partial class Builder(Document bill, LanguageService languageService) : AkN.Buil
         {
             // Putting this here for now, this should eventually be moved to a method IUnknownLine.Add(parent)
             // but for now we need access to the AddInline method
+            // LCO-5194: trim and apply the paragraph style's emphasis, the same as an ordinary <p>
+            ILine stripped = TrimLine(line);
             XmlElement p = parent.OwnerDocument.CreateElement("p", parent.NamespaceURI);
             p.SetAttribute("class", parent.NamespaceURI, "unknownImport");
-            foreach (IInline inline in line.Contents)
+            ContainingParagraphStyle = stripped.Style;
+            paragraphEmphasis = WholeParagraphEmphasis(stripped as WLine ?? line as WLine);
+            foreach (IInline inline in stripped.Contents)
             {
                 AddInline(p, inline);
             }
+            ContainingParagraphStyle = null;
+            paragraphEmphasis = null;
             parent.AppendChild(p);
         }
         else
