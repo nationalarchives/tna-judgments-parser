@@ -11,7 +11,7 @@ namespace UK.Gov.Legislation.Lawmaker
         {
             return child switch
             {
-                Para1 or UnnumberedParagraph or WDummyDivision => true,
+                Para1 or UnnumberedParagraph or Formula or WDummyDivision => true,
                 _ => false,
             };
         }

@@ -29,6 +29,7 @@ namespace UK.Gov.Legislation.Lawmaker
             or Para1
             or Definition
             or UnnumberedParagraph
+            or Formula
             or WDummyDivision
                 => true,
             _   => false,
@@ -89,6 +90,7 @@ namespace UK.Gov.Legislation.Lawmaker
             or Para1
             or Definition
             or UnnumberedParagraph
+            or Formula
             or WDummyDivision
                 => true,
             _   => false,
@@ -153,6 +155,7 @@ namespace UK.Gov.Legislation.Lawmaker
             Para1
             or Definition
             or UnnumberedParagraph
+            or Formula
             or WDummyDivision
                 => true,
             _   => false,
@@ -213,6 +216,8 @@ namespace UK.Gov.Legislation.Lawmaker
             if (child is Definition)
                 return true;
             if (child is UnnumberedParagraph)
+                return true;
+            if (child is Formula)
                 return true;
             if (child is WDummyDivision)
                 return true;

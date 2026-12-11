@@ -63,7 +63,7 @@ namespace UK.Gov.Legislation.Lawmaker
                 if (!currentLine.Contents.Any())
                     break;
                 // The line needs to have at least one content of the type WText
-                if (currentLine.Contents.OfType<WText>().First() is not WText lineText)
+                if (currentLine.Contents.OfType<WText>().FirstOrDefault() is not WText lineText)
                     break;
                 string styleName = lineText.Style;
                 // The line needs to have Signature style formatting at the parargraph or text level
