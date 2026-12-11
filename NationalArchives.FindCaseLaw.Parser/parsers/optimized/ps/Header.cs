@@ -64,6 +64,7 @@ internal class Header
                 case State.AfterDateAndDocTypeBeforeCite:
                     AfterDateAndDocTypeBeforeCite(block);
                     break;
+
                 case State.AfterCiteBeforeOnAppealFrom:
                     AfterCiteBeforeOnAppealFrom(block);
                     break;
@@ -99,9 +100,8 @@ internal class Header
             return;
         }
 
-        if (Enricher.IsRestriction(line))
+        if (RestrictionsEnricher.TryEnrichBlock(line, true, out var restriction))
         {
-            var restriction = new WRestriction(line);
             Enriched.Add(restriction);
             return;
         }
@@ -133,9 +133,8 @@ internal class Header
             return;
         }
 
-        if (Enricher.IsRestriction(line))
+        if (RestrictionsEnricher.TryEnrichBlock(line, true, out var restriction))
         {
-            var restriction = new WRestriction(line);
             Enriched.Add(restriction);
             return;
         }
@@ -160,9 +159,8 @@ internal class Header
             return;
         }
 
-        if (Enricher.IsRestriction(line))
+        if (RestrictionsEnricher.TryEnrichBlock(line, true, out var restriction))
         {
-            var restriction = new WRestriction(line);
             Enriched.Add(restriction);
             return;
         }
@@ -205,9 +203,8 @@ internal class Header
             return;
         }
 
-        if (Enricher.IsRestriction(line))
+        if (RestrictionsEnricher.TryEnrichBlock(line, true, out var restriction))
         {
-            var restriction = new WRestriction(line);
             Enriched.Add(restriction);
             return;
         }
