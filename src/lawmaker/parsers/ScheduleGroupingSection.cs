@@ -47,6 +47,9 @@ public partial class LegislationParser
         }
         if (children.Count == 0)
         {
+            // Two italic headings in a row, so the first becomes a section with only a heading (LCO-5196)
+            if (Current() is WLine nextLine && PeekScheduleGroupingSectionHeading(nextLine))
+                return new ScheduleGroupingSectionLeaf { Heading = line };
             i = save1;
             return null;
         }
