@@ -101,11 +101,10 @@ internal class MetadataTransformer(
             : new WNamedDate { Date = decisionDateAsString, Name = "decision" };
 
         var hasNcn = line.CleanedNcn is not null;
-        var shortUriComponent = hasNcn ? Citations.MakeUriComponent(line.CleanedNcn) : null;
 
         var year = (hasNcn, isDummyDate) switch
         {
-            (hasNcn: true, _) => Citations.YearFromUriComponent(shortUriComponent),
+            (hasNcn: true, _) => Citations.YearFromNcn(line.CleanedNcn),
             (hasNcn: false, isDummyDate: false) => line.DecisionDateTime.Year,
             (hasNcn: false, isDummyDate: true) => null
         };
@@ -123,8 +122,7 @@ internal class MetadataTransformer(
             SourceFormat = GetMimeType(line.Extension),
             Cite = line.CleanedNcn,
             Year = year,
-            Number = Citations.NumberFromUriComponent(shortUriComponent),
-            ShortUriComponent = shortUriComponent,
+            Number = Citations.NumberFromNcn(line.CleanedNcn),
             WebArchivingLink = line.WebArchiving
         };
         return meta;

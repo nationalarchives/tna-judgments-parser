@@ -19,8 +19,6 @@ internal class StubMetadata
 
     public string Cite { get; init; }
 
-    public string ShortUriComponent { get; init; }
-
     public INamedDate Date { get; init; }
 
     public string Name { get; init; }
