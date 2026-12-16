@@ -41,6 +41,13 @@ public class TestCitations
     [InlineData("[2020] EWHC 05 (TCC)", "[2020] EWHC 5 (TCC)")]
     [InlineData("[2026] EWHC 5 (bP)", "[2026] EWHC 5 (BP)")]
     [InlineData("[2026] EHWC 5 (BP)", "[2026] EWHC 5 (BP)")]
+    [InlineData("[2020] EWHC 5 (ADMLTY)", "[2020] EWHC 5 (Admlty)")]
+    [InlineData("[2020] EWHC 5 (costs)", "[2020] EWHC 5 (Costs)")]
+    [InlineData("[2020] EWHC 5 (FAM)", "[2020] EWHC 5 (Fam)")]
+    [InlineData("[2020] EWHC 5 (pat)", "[2020] EWHC 5 (Pat)")]
+    [InlineData("[2020] EWHC 5 (ipec)", "[2020] EWHC 5 (IPEC)")]
+    [InlineData("[2020] EWHC 5 (qb)", "[2020] EWHC 5 (QB)")]
+    [InlineData("[2020] EWHC 5 (scco)", "[2020] EWHC 5 (SCCO)")]
     public void Normalize_Ewhc_ReturnsCanonicalForm(string cite, string expected)
     {
         Citations.Normalize(cite).ShouldBe(expected);
@@ -53,6 +60,11 @@ public class TestCitations
     [InlineData("[2020] EWCOP 5 (T1)", "[2020] EWCOP 5 (T1)")]
     [InlineData("[2020] EWCC 5", "[2020] EWCC 5")]
     [InlineData("[2020] EWCR 5", "[2020] EWCR 5")]
+    [InlineData("[2020] ewfc 5 (b)", "[2020] EWFC 5 (B)")]
+    [InlineData("[2020] EWCOP 5 (t2)", "[2020] EWCOP 5 (T2)")]
+    [InlineData("[2020] EWCOP 5 (T3)", "[2020] EWCOP 5 (T3)")]
+    [InlineData("[2020] ewcc 05", "[2020] EWCC 5")]
+    [InlineData("[2020] ewcr 05", "[2020] EWCR 5")]
     public void Normalize_FamilyAndCourtOfProtectionCourts_ReturnsCanonicalForm(string cite, string expected)
     {
         Citations.Normalize(cite).ShouldBe(expected);
@@ -67,6 +79,13 @@ public class TestCitations
     [InlineData("2020 EAT 5", "[2020] EAT 5")]
     [InlineData("[2020] UKFTT 5 (TC)", "[2020] UKFTT 5 (TC)")]
     [InlineData("[2020] UKIPTrib 5", "[2020] UKIPTrib 5")]
+    [InlineData("[2020] ukiptrib 05", "[2020] UKIPTrib 5")]
+    [InlineData("[2020] UKUT 5 (aac)", "[2020] UKUT 5 (AAC)")]
+    [InlineData("[2020] UKUT 5 (TCC)", "[2020] UKUT 5 (TCC)")]
+    [InlineData("[2020[ UKUT 5 (IAC)", "[2020] UKUT 5 (IAC)")]
+    [InlineData("[2020] UKFTT 5 (grc)", "[2020] UKFTT 5 (GRC)")]
+    [InlineData("[2020] UKFTT 5 (PC)", "[2020] UKFTT 5 (PC)")]
+    [InlineData("[2020] UKFTT 5 (HESC)", "[2020] UKFTT 5 (HESC)")]
     public void Normalize_TribunalCourts_ReturnsCanonicalForm(string cite, string expected)
     {
         Citations.Normalize(cite).ShouldBe(expected);
@@ -76,6 +95,11 @@ public class TestCitations
     [InlineData("not a citation")]
     [InlineData("[2020] MADEUP 5")]
     [InlineData("")]
+    [InlineData("2020 EWHC 5 KB")] // unlike Admin, Ch etc., the upper-case EWHC codes need a bracketed year
+    [InlineData("2020 UKUT 5 (IAC)")] // UKUT needs a closing bracket after the year
+    [InlineData("2020 UKFTT 5 (TC)")]
+    [InlineData("2020 EWFC 5")]
+    [InlineData("2020 UKSC 1")]
     public void Normalize_UnrecognisedFormat_ReturnsNull(string cite)
     {
         Citations.Normalize(cite).ShouldBeNull();
@@ -87,11 +111,26 @@ public class TestCitations
         Should.Throw<ArgumentNullException>(() => Citations.Normalize(null));
     }
 
-    [Fact]
-    public void Normalize_NumberIsAllZeros_ReturnsNull()
+    [Theory]
+    [InlineData("[2020] UKSC 0")]
+    [InlineData("[2020] EWCA Civ 00")]
+    [InlineData("[2020] EWCA 0 (Crim)")]
+    [InlineData("[2020] EWHC 0 (Ch)")]
+    [InlineData("[2020] EWHC 0 (KB)")]
+    [InlineData("[2020] EWFC 0")]
+    [InlineData("[2020] EWFC 0 (B)")]
+    [InlineData("[2020] EWCOP 0 (T1)")]
+    [InlineData("[2020] EWCC 0")]
+    [InlineData("[2020] EWCR 0")]
+    [InlineData("[2020] UKUT 0 (IAC)")]
+    [InlineData("[2020] UKAIT 0")]
+    [InlineData("[2020] EAT 0")]
+    [InlineData("[2020] UKFTT 0 (TC)")]
+    [InlineData("[2020] UKIPTrib 0")]
+    public void Normalize_NumberIsAllZeros_ReturnsNull(string cite)
     {
         // the leading-zero strip leaves an empty string, so the match is treated as non-authoritative
-        Citations.Normalize("[2020] UKSC 0").ShouldBeNull();
+        Citations.Normalize(cite).ShouldBeNull();
     }
 
     [Theory]
@@ -112,6 +151,11 @@ public class TestCitations
     [InlineData("[2020] UKFTT 5 (TC)", "ukftt/tc/2020/5")]
     [InlineData("[2020] UKIPTrib 5", "ukiptrib/2020/5")]
     [InlineData("[2026] EWHC 5 (BP)", "ewhc/bp/2026/5")]
+    [InlineData("[2020] EWHC 5 (Admlty)", "ewhc/admlty/2020/5")]
+    [InlineData("[2020] EWHC 5 (SCCO)", "ewhc/scco/2020/5")]
+    [InlineData("[2020] EWCOP 5 (T3)", "ewcop/t3/2020/5")]
+    [InlineData("[2020] UKUT 5 (AAC)", "ukut/aac/2020/5")]
+    [InlineData("[2020] UKFTT 5 (HESC)", "ukftt/hesc/2020/5")]
     public void MakeUriComponent_NormalizedCitation_ReturnsLowercaseUriPath(string normalized, string expected)
     {
         Citations.MakeUriComponent(normalized).ShouldBe(expected);
