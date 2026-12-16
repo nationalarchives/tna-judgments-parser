@@ -11,11 +11,24 @@ using UK.Gov.NationalArchives.CaseLaw.Parse;
 
 namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries;
 
-internal class Enricher
+internal interface IPressSummaryEnricher
 {
-    private static readonly ICitations Citations = new Citations();
+    WLine EnrichDocType(WLine line);
 
-    internal static WLine EnrichDocType(WLine line)
+    bool IsCaseName(WLine line);
+
+    bool IsCiteOnly(WLine line);
+
+    WLine EnrichCite(WLine line);
+
+    WLine EnrichOnAppealFrom(WLine line);
+
+    WLine EnrichJustices(WLine line);
+}
+
+internal class Enricher(ICitations citations) : IPressSummaryEnricher
+{
+    public WLine EnrichDocType(WLine line)
     {
         if (!line.Contents.All(i => i is WText))
         {
@@ -38,7 +51,7 @@ internal class Enricher
         return WLine.Make(line, new List<IInline>(1) { docType });
     }
 
-    internal static bool IsCaseName(WLine line)
+    public bool IsCaseName(WLine line)
     {
         if (line.NormalizedContent.Contains(" v ", StringComparison.InvariantCultureIgnoreCase))
         {
@@ -74,13 +87,13 @@ internal class Enricher
         return false;
     }
 
-    internal static bool IsCiteOnly(WLine line)
+    public bool IsCiteOnly(WLine line)
     {
         var pattern = @"^\[\d{4}\] (UKSC|UKPC) \d+$";
         return Regex.IsMatch(line.NormalizedContent, pattern);
     }
 
-    internal static WLine EnrichCite(WLine line)
+    public WLine EnrichCite(WLine line)
     {
         string[] patterns =
         {
@@ -178,7 +191,7 @@ internal class Enricher
         return line;
     }
 
-    internal static WLine EnrichOnAppealFrom(WLine line)
+    public WLine EnrichOnAppealFrom(WLine line)
     {
         if (!line.NormalizedContent.StartsWith("On appeal from"))
         {
@@ -188,9 +201,9 @@ internal class Enricher
         var pattern = @"(\[\d{4}\] EWCA (Civ|Crim) \d+)\.? *$"; // NICA?
         var constructor = (string text, RunProperties rProps) =>
         {
-            var normalized = Citations.Normalize(text);
+            var normalized = citations.Normalize(text);
             var prefix = "https://caselaw.nationalarchives.gov.uk/";
-            var url = prefix + Citations.MakeUriComponent(normalized);
+            var url = prefix + citations.MakeUriComponent(normalized);
             return new WRef(text, rProps)
             {
                 Href = url,
@@ -202,7 +215,7 @@ internal class Enricher
         return EnrichFromEnd(line, pattern, constructor);
     }
 
-    internal static WLine EnrichJustices(WLine line)
+    public WLine EnrichJustices(WLine line)
     {
         if (!line.NormalizedContent.StartsWith("Justices:", StringComparison.InvariantCultureIgnoreCase))
         {
