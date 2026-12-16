@@ -347,4 +347,14 @@ public class Citations
         var num = Regex.Match(uri, @"^[a-z]+(/[a-z]+[1-3]?)?/\d{4}/(\d+)").Groups[2].Value;
         return int.Parse(num);
     }
+
+    public static int? YearFromNcn(string? normalizedNcn)
+    {
+        return normalizedNcn is null ? null : ParseNcn(normalizedNcn)?.year;
+    }
+
+    public static int? NumberFromNcn(string? normalizedNcn)
+    {
+        return normalizedNcn is null ? null : ParseNcn(normalizedNcn)?.number;
+    }
 }

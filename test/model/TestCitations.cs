@@ -254,4 +254,46 @@ public class TestCitations
     {
         Should.Throw<FormatException>(() => Citations.NumberFromUriComponent("not a uri"));
     }
+
+    [Theory]
+    [InlineData("[2020] UKSC 1", 2020)]
+    [InlineData("[2019] EWCA Civ 42", 2019)]
+    [InlineData("[2018] EWHC 5 (Ch)", 2018)]
+    [InlineData("[2017] EWFC 7 (B)", 2017)]
+    [InlineData("[2016] UKUT 123 (IAC)", 2016)]
+    public void YearFromNcn_NormalizedNcn_ReturnsYear(string ncn, int expected)
+    {
+        Citations.YearFromNcn(ncn).ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not a citation")]
+    [InlineData("[2020] uksc 1")]
+    public void YearFromNcn_NullUnrecognisedOrDenormalizedNcn_ReturnsNull(string? ncn)
+    {
+        Citations.YearFromNcn(ncn).ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("[2020] UKSC 1", 1)]
+    [InlineData("[2019] EWCA Civ 42", 42)]
+    [InlineData("[2018] EWHC 5 (Ch)", 5)]
+    [InlineData("[2017] EWFC 7 (B)", 7)]
+    [InlineData("[2016] UKUT 123 (IAC)", 123)]
+    public void NumberFromNcn_NormalizedNcn_ReturnsNumber(string ncn, int expected)
+    {
+        Citations.NumberFromNcn(ncn).ShouldBe(expected);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("not a citation")]
+    [InlineData("[2020] uksc 1")]
+    public void NumberFromNcn_NullUnrecognisedOrDenormalizedNcn_ReturnsNull(string? ncn)
+    {
+        Citations.NumberFromNcn(ncn).ShouldBeNull();
+    }
 }
