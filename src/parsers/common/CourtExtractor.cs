@@ -1,12 +1,15 @@
 #nullable enable
 
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Text.RegularExpressions;
 
 using NationalArchives.FindCaseLaw.Utils;
 
 namespace UK.Gov.Legislation.Judgments.Parse;
+
+using FclCourt = global::NationalArchives.FindCaseLaw.Utils.Court;
 
 internal interface ICourtExtractor
 {
@@ -48,20 +51,25 @@ internal class CourtExtractor(TimeProvider dateTimeProvider) : ICourtExtractor
         decisionDate ??= DateOnly.FromDateTime(dateTimeProvider.GetUtcNow().Date);
 
         // The NCN pattern matches multiple courts so filter out any courts created in years after this decision occurred
-        var filteredCourts = fclCourtMatchingCites.Where(c => c.StartYear <= decisionDate.Value.Year);
+        IEnumerable<FclCourt> filteredCourts = fclCourtMatchingCites.Where(c => c.StartYear <= decisionDate.Value.Year)
+                                                                    .ToArray();
 
-        // We have a precise date for the start of the business property division
-        if (decisionDate < DateBusinessPropertyDivisionCreated)
+        // The business property division NCNs overlap with QBD/KBD so we have to disambiguate based on when it started
+        if (filteredCourts.Any(c => c.Code.Contains("BPD")))
         {
-            filteredCourts = filteredCourts
-                .Where(c => !c.Code.Contains("BPD"));
-        }
-        else
-        {
-            filteredCourts = filteredCourts
-                .Where(c => !c.Code.Contains("KBD")
-                    && !c.Code.Contains("QBD")
-                    && !c.Code.Contains("Chancery"));
+            // We have a precise date for the start of the business property division
+            if (decisionDate < DateBusinessPropertyDivisionCreated)
+            {
+                filteredCourts = filteredCourts
+                    .Where(c => !c.Code.Contains("BPD"));
+            }
+            else
+            {
+                filteredCourts = filteredCourts
+                    .Where(c => !c.Code.Contains("KBD")
+                        && !c.Code.Contains("QBD")
+                        && !c.Code.Contains("Chancery"));
+            }
         }
 
         // There may still be more than one match so sort so the least specific match comes first (and also to prefer KBD over QBD)

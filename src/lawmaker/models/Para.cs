@@ -26,6 +26,8 @@ internal partial interface Para1
         //    return true;
         if (child is UnnumberedParagraph)
             return true;
+        if (child is Formula)
+            return true;
         if (child is WDummyDivision)
             return true;
         return false;
@@ -68,6 +70,7 @@ internal interface Para2
             Para3
             or WDummyDivision
             or UnnumberedParagraph
+            or Formula
                 //or Definition
                 => true,
             _ => false,

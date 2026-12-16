@@ -10,22 +10,18 @@ internal class Judgment : IJudgment
 {
     private readonly WordprocessingDocument doc;
 
-    public Judgment(WordprocessingDocument doc, IOutsideMetadata meta = null, bool metadataTrumps = true)
+    public Judgment(WordprocessingDocument doc, IOutsideMetadata outsideMetadata = null)
     {
         this.doc = doc;
         InternalMetadata = new WMetadata(doc.MainDocumentPart, this);
 
-        if (meta is null)
+        if (outsideMetadata is null)
         {
             Metadata = new WMetadata(doc.MainDocumentPart, this);
         }
-        else if (metadataTrumps)
-        {
-            Metadata = new WMetadata3(doc.MainDocumentPart, this, meta);
-        }
         else
         {
-            Metadata = new WMetadata2(doc.MainDocumentPart, this, meta);
+            Metadata = new WMetadataWithOutsideMetadata(doc.MainDocumentPart, this, outsideMetadata);
         }
     }
 

@@ -11,78 +11,8 @@ using UK.Gov.NationalArchives.CaseLaw.Parse;
 
 namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries;
 
-internal partial class Enricher
+internal class Enricher
 {
-    internal static bool IsRestriction(WLine line)
-    {
-        if (line.NormalizedContent.StartsWith("Reporting Restrictions Apply",
-                StringComparison.InvariantCultureIgnoreCase))
-        {
-            return true;
-        }
-
-        var contents = line.Contents;
-        if (contents.FirstOrDefault() is WImageRef)
-        {
-            contents = line.Contents.Skip(1);
-        }
-
-        return contents.Any(IsRedAndNotEmpty) && contents.All(IsRedOrEmpty);
-    }
-
-    private static bool IsRedAndNotEmpty(IInline inline)
-    {
-        if (inline is not WText text)
-        {
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(text.Text))
-        {
-            return false;
-        }
-
-        if (IsRed(text))
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsRedOrEmpty(IInline inline)
-    {
-        if (inline is not WText text)
-        {
-            return false;
-        }
-
-        if (string.IsNullOrWhiteSpace(text.Text))
-        {
-            return true;
-        }
-
-        if (IsRed(text))
-        {
-            return true;
-        }
-
-        return false;
-    }
-
-    private static bool IsRed(WText text)
-    {
-        if (text.FontColor is null)
-        {
-            return false;
-        }
-
-        return RedRegex().IsMatch(text.FontColor);
-    }
-
-    [GeneratedRegex("^[1-9A-F][0-9A-F]0{4}$", RegexOptions.IgnoreCase)]
-    private static partial Regex RedRegex();
-
     internal static WLine EnrichDocType(WLine line)
     {
         if (!line.Contents.All(i => i is WText))
