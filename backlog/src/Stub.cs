@@ -53,7 +53,7 @@ internal class Stub
 
     private void Lifecycle(XmlElement meta)
     {
-        if (stubMetadata.Date?.Date == Metadata.DummyDate)
+        if (stubMetadata.Date.Date == Metadata.DummyDate)
         {
             return;
         }
@@ -62,7 +62,7 @@ internal class Stub
         lifecycle.SetAttribute("source", "#");
 
         var eventRef = CreateAndAppend("eventRef", lifecycle);
-        eventRef.SetAttribute("date", stubMetadata.Date!.Date);
+        eventRef.SetAttribute("date", stubMetadata.Date.Date);
         eventRef.SetAttribute("refersTo", "#" + Metadata.MakeDateId(stubMetadata.Date));
         eventRef.SetAttribute("source", "#");
     }
@@ -77,13 +77,10 @@ internal class Stub
         tna.SetAttribute("href", "https://www.nationalarchives.gov.uk/");
         tna.SetAttribute("showAs", "The National Archives");
 
-        if (stubMetadata.Court is not null)
-        {
-            var tldOrg = CreateAndAppend("TLCOrganization", references);
-            tldOrg.SetAttribute("eId", Metadata.MakeCourtId(stubMetadata.Court));
-            tldOrg.SetAttribute("href", stubMetadata.Court.URL);
-            tldOrg.SetAttribute("showAs", stubMetadata.Court.Name);
-        }
+        var tlcOrg = CreateAndAppend("TLCOrganization", references);
+        tlcOrg.SetAttribute("eId", Metadata.MakeCourtId(stubMetadata.Court));
+        tlcOrg.SetAttribute("href", stubMetadata.Court.URL);
+        tlcOrg.SetAttribute("showAs", stubMetadata.Court.Name);
 
         var tlcEvent = CreateAndAppend("TLCEvent", references);
         tlcEvent.SetAttribute("eId", Metadata.MakeDateId(stubMetadata.Date));
@@ -97,10 +94,7 @@ internal class Stub
         proprietary.SetAttribute("xmlns:uk", UkNamespace);
         proprietary.SetAttribute("source", "#");
 
-        if (stubMetadata.Court is not null)
-        {
-            CreateAndAppendUk(proprietary, "court", stubMetadata.Court.Code);
-        }
+        CreateAndAppendUk(proprietary, "court", stubMetadata.Court.Code);
 
         foreach (var jurisdiction in stubMetadata.Jurisdictions)
         {

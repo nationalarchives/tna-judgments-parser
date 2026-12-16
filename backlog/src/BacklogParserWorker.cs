@@ -158,8 +158,8 @@ internal class BacklogParserWorker(
             Meta = new Api.Meta
             {
                 DocumentType = "decision",
-                Court = stubMetadata.Court?.Code,
-                Date = stubMetadata.Date?.Date,
+                Court = stubMetadata.Court.Code,
+                Date = stubMetadata.Date.Date,
                 Name = stubMetadata.Name,
                 Cite = stubMetadata.Cite
             }
