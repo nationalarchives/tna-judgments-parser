@@ -1,10 +1,12 @@
+#nullable enable
+
 using System.Text.RegularExpressions;
 
 namespace UK.Gov.Legislation.Judgments;
 
 public class Citations
 {
-    public static string Normalize(string cite)
+    public static string? Normalize(string cite)
     {
         cite = Regex.Replace(cite, @"\s+", " ").Trim();
         var match = Regex.Match(cite, @"^\[(\d{4})\] (UKSC|UKPC) (\d+)$", RegexOptions.IgnoreCase);
@@ -20,11 +22,11 @@ public class Citations
         match = Regex.Match(cite, @"^\[(\d{4})[\]\[] (EWCA) (Civ|Crim) (\d+)$", RegexOptions.IgnoreCase);
         if (match.Success)
         {
-            var sub = match.Groups[3].Value.Substring(0, 1).ToUpper() + match.Groups[3].Value.Substring(1).ToLower();
+            var subdivision = match.Groups[3].Value.Substring(0, 1).ToUpper() + match.Groups[3].Value.Substring(1).ToLower();
             var num = match.Groups[4].Value.TrimStart('0');
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] {match.Groups[2].Value.ToUpper()} {sub} {num}";
+                return $"[{match.Groups[1].Value}] {match.Groups[2].Value.ToUpper()} {subdivision} {num}";
             }
         }
 
@@ -32,10 +34,10 @@ public class Citations
         if (match.Success)
         {
             var num = match.Groups[3].Value.TrimStart('0');
-            var sub = match.Groups[4].Value.Substring(0, 1).ToUpper() + match.Groups[4].Value.Substring(1).ToLower();
+            var subdivision = match.Groups[4].Value.Substring(0, 1).ToUpper() + match.Groups[4].Value.Substring(1).ToLower();
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] {match.Groups[2].Value.ToUpper()} {sub} {num}";
+                return $"[{match.Groups[1].Value}] {match.Groups[2].Value.ToUpper()} {subdivision} {num}";
             }
         }
 
@@ -45,10 +47,10 @@ public class Citations
         if (match.Success)
         {
             var num = match.Groups[3].Value.TrimStart('0');
-            var sub = match.Groups[4].Value.Substring(0, 1).ToUpper() + match.Groups[4].Value.Substring(1).ToLower();
+            var subdivision = match.Groups[4].Value.Substring(0, 1).ToUpper() + match.Groups[4].Value.Substring(1).ToLower();
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] {"EWHC"} {num} ({sub})";
+                return $"[{match.Groups[1].Value}] {"EWHC"} {num} ({subdivision})";
             }
         }
 
@@ -57,10 +59,10 @@ public class Citations
         if (match.Success)
         {
             var num = match.Groups[3].Value.TrimStart('0');
-            var sub = match.Groups[4].Value.ToUpper();
+            var subdivision = match.Groups[4].Value.ToUpper();
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] {"EWHC"} {num} ({sub})";
+                return $"[{match.Groups[1].Value}] {"EWHC"} {num} ({subdivision})";
             }
         }
 
@@ -88,10 +90,10 @@ public class Citations
         if (match.Success)
         {
             var num = match.Groups[2].Value.TrimStart('0');
-            var sub = match.Groups[3].Value.ToUpper();
+            var subdivision = match.Groups[3].Value.ToUpper();
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] EWCOP {num} ({sub})";
+                return $"[{match.Groups[1].Value}] EWCOP {num} ({subdivision})";
             }
         }
 
@@ -120,10 +122,10 @@ public class Citations
         if (match.Success)
         {
             var num = match.Groups[2].Value.TrimStart('0');
-            var sub = match.Groups[3].Value.ToUpper();
+            var subdivision = match.Groups[3].Value.ToUpper();
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] UKUT {num} ({sub})";
+                return $"[{match.Groups[1].Value}] UKUT {num} ({subdivision})";
             }
         }
 
@@ -152,10 +154,10 @@ public class Citations
         if (match.Success)
         {
             var num = match.Groups[2].Value.TrimStart('0');
-            var sub = match.Groups[3].Value.ToUpper();
+            var subdivision = match.Groups[3].Value.ToUpper();
             if (!string.IsNullOrEmpty(num))
             {
-                return $"[{match.Groups[1].Value}] UKFTT {num} ({sub})";
+                return $"[{match.Groups[1].Value}] UKFTT {num} ({subdivision})";
             }
         }
 
@@ -172,107 +174,151 @@ public class Citations
         return null;
     }
 
-    private static string[] ExtractUriComponents(string normalized)
+    private static (string court, int year, int number, string? subdivision)? ParseNcn(string normalizedNcn)
     {
         Match match;
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (UKSC|UKPC) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (UKSC|UKPC) (\d+)$");
+
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            return (court, year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (EWCA) (Civ|Crim) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (EWCA) (Civ|Crim) (\d+)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[3].Value, match.Groups[1].Value, match.Groups[4].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var subdivision = match.Groups[3].Value;
+            var number = int.Parse(match.Groups[4].Value);
+            return (court, year, number, subdivision);
         }
 
-        match = Regex.Match(normalized, $@"^\[(\d{{4}})\] (EWHC) (\d+) \(({Courts.EwhcCodesPattern})\)$");
+        match = Regex.Match(normalizedNcn, $@"^\[(\d{{4}})\] (EWHC) (\d+) \(({Courts.EwhcCodesPattern})\)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[4].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            var subdivision = match.Groups[4].Value;
+            return (court, year, number, subdivision);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (EWFC|EWCOP) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (EWFC|EWCOP) (\d+)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            return (court, year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] EWFC (\d+) \(B\)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] EWFC (\d+) \(B\)$");
         if (match.Success)
         {
-            return ["EWFC", "B", match.Groups[1].Value, match.Groups[2].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var number = int.Parse(match.Groups[2].Value);
+            return (court: "EWFC", year, number, subdivision: "B");
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] EWCOP (\d+) \((T[1-3])\)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] EWCOP (\d+) \((T[1-3])\)$");
         if (match.Success)
         {
-            return ["EWCOP", match.Groups[3].Value, match.Groups[1].Value, match.Groups[2].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var number = int.Parse(match.Groups[2].Value);
+            var subdivision = match.Groups[3].Value;
+            return (court: "EWCOP", year, number, subdivision);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] EWCC (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] EWCC (\d+)$");
         if (match.Success)
         {
-            return ["EWCC", match.Groups[1].Value, match.Groups[2].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var number = int.Parse(match.Groups[2].Value);
+            return (court: "EWCC", year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] EWCR (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] EWCR (\d+)$");
         if (match.Success)
         {
-            return ["EWCR", match.Groups[1].Value, match.Groups[2].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var number = int.Parse(match.Groups[2].Value);
+            return (court: "EWCR", year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized,
+        match = Regex.Match(normalizedNcn,
             $@"^\[(\d{{4}})\] (UKUT) (\d+) \(({Courts.UpperTribunalChamberCodesPattern})\)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[4].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            var subdivision = match.Groups[4].Value;
+            return (court, year, number, subdivision);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (UKAIT) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (UKAIT) (\d+)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            return (court, year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (EAT) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (EAT) (\d+)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            return (court, year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized,
+        match = Regex.Match(normalizedNcn,
             $@"^\[(\d{{4}})\] (UKFTT) (\d+) \(({Courts.FirstTierTribunalChamberCodesPattern})\)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[4].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            var subdivision = match.Groups[4].Value;
+            return (court, year, number, subdivision);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (UKIPTrib) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (UKIPTrib) (\d+)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            return (court, year, number, subdivision: null);
         }
 
-        match = Regex.Match(normalized, @"^\[(\d{4})\] (UKPC) (\d+)$");
+        match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (UKPC) (\d+)$");
         if (match.Success)
         {
-            return [match.Groups[2].Value, match.Groups[1].Value, match.Groups[3].Value];
+            var year = int.Parse(match.Groups[1].Value);
+            var court = match.Groups[2].Value;
+            var number = int.Parse(match.Groups[3].Value);
+            return (court, year, number, subdivision: null);
         }
 
         return null;
     }
 
-    public static string MakeUriComponent(string normalized)
+    public static string? MakeUriComponent(string normalized)
     {
-        var components = ExtractUriComponents(normalized);
-        if (components is null)
+        if (ParseNcn(normalized) is not var (court, year, number, subdivision))
         {
             return null;
         }
 
-        return string.Join('/', components).ToLower();
+        var uri = subdivision is null ? $"{court}/{year}/{number}" : $"{court}/{subdivision}/{year}/{number}";
+        return uri.ToLower();
     }
 
     public static bool IsValidUriComponent(string uri)
@@ -280,7 +326,7 @@ public class Citations
         return Regex.IsMatch(uri, @"^[a-z]+(/[a-z]+[1-3]?)?/\d{4}/\d+(/press-summary/\d+)?$");
     }
 
-    public static int? YearFromUriComponent(string uri)
+    public static int? YearFromUriComponent(string? uri)
     {
         if (uri is null)
         {
@@ -291,7 +337,7 @@ public class Citations
         return int.Parse(year);
     }
 
-    public static int? NumberFromUriComponent(string uri)
+    public static int? NumberFromUriComponent(string? uri)
     {
         if (uri is null)
         {

@@ -108,7 +108,7 @@ public class TestCitations
     [Fact]
     public void Normalize_NullCite_Throws()
     {
-        Should.Throw<ArgumentNullException>(() => Citations.Normalize(null));
+        Should.Throw<ArgumentNullException>(() => Citations.Normalize(null!));
     }
 
     [Theory]
@@ -162,6 +162,15 @@ public class TestCitations
     }
 
     [Theory]
+    [InlineData("[2020] UKSC 01", "uksc/2020/1")]
+    [InlineData("[2020] EWCA Civ 007", "ewca/civ/2020/7")]
+    [InlineData("[2020] EWHC 0042 (Ch)", "ewhc/ch/2020/42")]
+    public void MakeUriComponent_NumberWithLeadingZeros_DropsLeadingZeros(string cite, string expected)
+    {
+        Citations.MakeUriComponent(cite).ShouldBe(expected);
+    }
+
+    [Theory]
     [InlineData("not a citation")]
     [InlineData("[2020] uksc 1")] // MakeUriComponent expects an already-normalized (uppercase) citation
     [InlineData("")]
@@ -173,7 +182,7 @@ public class TestCitations
     [Fact]
     public void MakeUriComponent_NullInput_Throws()
     {
-        Should.Throw<ArgumentNullException>(() => Citations.MakeUriComponent(null));
+        Should.Throw<ArgumentNullException>(() => Citations.MakeUriComponent(null!));
     }
 
     [Theory]
@@ -200,7 +209,7 @@ public class TestCitations
     [Fact]
     public void IsValidUriComponent_NullUri_Throws()
     {
-        Should.Throw<ArgumentNullException>(() => Citations.IsValidUriComponent(null));
+        Should.Throw<ArgumentNullException>(() => Citations.IsValidUriComponent(null!));
     }
 
     [Theory]
