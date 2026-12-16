@@ -122,7 +122,7 @@ public class TestInputInjection
             Hint = hint,
             Meta = meta
         };
-        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System);
+        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System, new Citations());
         return parser.Parse(apiRequest);
     }
 

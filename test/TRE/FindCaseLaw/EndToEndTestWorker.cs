@@ -50,10 +50,13 @@ public class EndToEndTestWorker
 
         var loggerProvider = new CustomLoggerProvider();
         using var loggerFactory = LoggerFactory.Create(builder => builder.AddProvider(loggerProvider));
-        var parser = new Api.Parser(loggerFactory.CreateLogger<Api.Parser>(), new Validator(), TimeProvider.System);
+
+        var citations = new Citations();
+
+        var parser = new Api.Parser(loggerFactory.CreateLogger<Api.Parser>(), new Validator(), TimeProvider.System, citations);
 
         worker = new Worker(loggerFactory.CreateLogger<Worker>(), parser, loggerProvider, mockS3.Object,
-            new InputHelper(loggerFactory.CreateLogger<InputHelper>(), new Citations()), mockExternalResourceRetriever.Object,
+            new InputHelper(loggerFactory.CreateLogger<InputHelper>(), citations), mockExternalResourceRetriever.Object,
             new FakeTimeProvider(), new StructuredMetadataConsolidator());
     }
 

@@ -34,7 +34,11 @@ public interface IParser
     Response Parse(Request request);
 }
 
-public class Parser(ILogger<Parser> logger, AkN.IValidator validator, TimeProvider timeProvider) : IParser
+public class Parser(
+    ILogger<Parser> logger,
+    AkN.IValidator validator,
+    TimeProvider timeProvider,
+    ICitations citations) : IParser
 {
     /// <exception cref="InvalidAkNException"></exception>
     public Response Parse(Request request)
@@ -46,7 +50,7 @@ public class Parser(ILogger<Parser> logger, AkN.IValidator validator, TimeProvid
 
         var parse = GetParser(request.Hint);
 
-        IOutsideMetadata meta1 = request.Meta is null ? null : new MetaWrapper { Meta = request.Meta };
+        IOutsideMetadata meta1 = request.Meta is null ? null : MakeOutsideMetadata(request.Meta);
         var attachments = request.Attachments is null
             ? Enumerable.Empty<AttachmentPair>()
             : request.Attachments.Select(a => new AttachmentPair(a.Content, MapAttachmentType(a.Type)));
@@ -259,6 +263,46 @@ public class Parser(ILogger<Parser> logger, AkN.IValidator validator, TimeProvid
         var doc = AkN.Parser.Read(docx);
         var ps = PS.Parser.Parse(doc, meta);
         return new AkN.PSBundle(doc, ps);
+    }
+
+    private MetaWrapper MakeOutsideMetadata(Meta meta)
+    {
+        var shortUriComponent = URI.ExtractShortURIComponent(meta.Uri);
+        int? year = null;
+        int? number = null;
+        if (shortUriComponent is not null)
+        {
+            try
+            {
+                year = citations.YearFromUriComponent(shortUriComponent);
+                number = citations.NumberFromUriComponent(shortUriComponent);
+            }
+            catch (Exception e) when (e is FormatException or OverflowException)
+            {
+                year = null;
+                number = null;
+            }
+        }
+
+        return new MetaWrapper
+        {
+            ShortUriComponent = shortUriComponent,
+            UriTrumps = meta.Uri is not null,
+            Court = meta.Court is not null && Courts.Exists(meta.Court) ? Courts.GetByCode(meta.Court) : null,
+            JurisdictionShortNames = meta.JurisdictionShortNames,
+            Year = year,
+            Number = number,
+            Cite = meta.Cite,
+            Date = meta.Date,
+            Name = meta.Name,
+            NameTrumps = meta.Name is not null,
+            Attachments = meta.Attachments?.Select(a => new ExternalAttachmentWrapper(a)).ToArray(),
+            SourceFormat = meta.Extensions?.SourceFormat,
+            CaseNumbers = meta.Extensions?.CaseNumbers ?? [],
+            Parties = meta.Extensions?.Parties ?? [],
+            Categories = meta.Extensions?.Categories ?? [],
+            WebArchivingLink = meta.Extensions?.WebArchivingLink
+        };
     }
 
     internal static Meta ConvertInternalMetadata(AkN.Meta meta)

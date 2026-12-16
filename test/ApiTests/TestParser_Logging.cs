@@ -8,6 +8,7 @@ using Shouldly;
 
 using test.Mocks;
 
+using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
 using Xunit;
@@ -27,7 +28,7 @@ public class TestParser_Logging
 
     public TestParser_Logging()
     {
-        parser = new Parser(logger.Object, new Validator(), new FakeTimeProvider(Now));
+        parser = new Parser(logger.Object, new Validator(), new FakeTimeProvider(Now), new Citations());
     }
 
     private string[] ParseJudgmentAndGetLog(Api.Hint? hint, int judgmentId)
