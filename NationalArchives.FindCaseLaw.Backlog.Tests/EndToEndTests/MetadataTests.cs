@@ -244,7 +244,7 @@ public class MetadataTests(ITestOutputHelper testOutputHelper) : BaseEndToEndTes
     }
 
     [Fact]
-    public void ProcessBacklogTribunal_PdfWithDummyDecisionDate_OutputsDummyDate()
+    public void ProcessBacklogTribunal_PdfWithDummyDecisionDate_OmitsDateEvents()
     {
         var originalFileName = "test.pdf";
 
@@ -272,12 +272,10 @@ public class MetadataTests(ITestOutputHelper testOutputHelper) : BaseEndToEndTes
 
         var doc = GetXmlDocumentFromS3();
 
-        // Assert - dummy date is referenced as a dummy event
-        doc.HasSingleNodeWithName("references")
-           .Which().HasChildMatching("TLCEvent", "", ("eId", "dummy"), ("href", "#"), ("showAs", "dummy"));
-
-        // Assert - lifecycle is not present because we have no real date
+        // Assert - no date events are present because we have no real date
         doc.DoesNotHaveNodeWithName("lifecycle");
+        doc.HasSingleNodeWithName("references")
+           .Which().DoesNotHaveChildWithName("TLCEvent");
 
         // Assert proprietary node uses year from cite not dummy date
         doc.HasSingleNodeWithName("proprietary")

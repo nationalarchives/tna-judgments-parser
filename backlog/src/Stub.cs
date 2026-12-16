@@ -82,10 +82,13 @@ internal class Stub
         tlcOrg.SetAttribute("href", stubMetadata.Court.URL);
         tlcOrg.SetAttribute("showAs", stubMetadata.Court.Name);
 
-        var tlcEvent = CreateAndAppend("TLCEvent", references);
-        tlcEvent.SetAttribute("eId", Metadata.MakeDateId(stubMetadata.Date));
-        tlcEvent.SetAttribute("href", "#");
-        tlcEvent.SetAttribute("showAs", stubMetadata.Date.Name);
+        if (stubMetadata.Date.Date != Metadata.DummyDate)
+        {
+            var tlcEvent = CreateAndAppend("TLCEvent", references);
+            tlcEvent.SetAttribute("eId", Metadata.MakeDateId(stubMetadata.Date));
+            tlcEvent.SetAttribute("href", "#");
+            tlcEvent.SetAttribute("showAs", stubMetadata.Date.Name);
+        }
     }
 
     private void Proprietary(XmlElement meta)

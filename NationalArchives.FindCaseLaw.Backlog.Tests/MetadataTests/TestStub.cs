@@ -118,17 +118,14 @@ public class TestStub
     }
 
     [Fact]
-    public void Stub_WithDummyDate_ReferencesDummyEvent()
+    public void Stub_WithDummyDate_DoesNotHaveTlcEvent()
     {
         var line = CsvMetadataLineHelper.DummyLineWithClaimants with { DecisionDateTime = dummyDate };
 
         var resultXml = Act(line);
 
         resultXml.HasSingleNodeWithName("references")
-                 .Which().HasChildMatching("TLCEvent", "",
-                     ("eId", "dummy"),
-                     ("href", "#"),
-                     ("showAs", "dummy"));
+                 .Which().DoesNotHaveChildWithName("TLCEvent");
     }
 
     [Fact]
