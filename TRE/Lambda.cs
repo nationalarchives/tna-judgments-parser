@@ -54,6 +54,7 @@ public class Lambda
         builder.Services.AddScoped<Api.IParser, Api.Parser>();
         builder.Services.AddScoped<Worker>();
         builder.Services.AddScoped<IInputHelper, InputHelper>();
+        builder.Services.AddScoped<ICitations, Citations>();
         builder.Services.AddScoped<IExternalResourceRetriever, ExternalResourceRetriever>();
         builder.Services.AddScoped<IStructuredMetadataConsolidator, StructuredMetadataConsolidator>();
 

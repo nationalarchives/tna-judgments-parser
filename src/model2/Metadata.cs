@@ -21,19 +21,21 @@ internal class WMetadata : IMetadata
     private readonly MainDocumentPart main;
     private readonly IJudgment judgment;
     private readonly ICourtExtractor courtExtractor;
+    private readonly ICitations citations;
 
     internal WMetadata(MainDocumentPart main, IJudgment judgment) : this(main, judgment, []) { }
 
     internal WMetadata(MainDocumentPart main, IJudgment judgment, IEnumerable<IExternalAttachment> attachments) : this(
-        main, judgment, attachments, new CourtExtractor())
+        main, judgment, attachments, new CourtExtractor(), new Citations())
     { }
 
     internal WMetadata(MainDocumentPart main, IJudgment judgment, IEnumerable<IExternalAttachment> attachments,
-        ICourtExtractor courtExtractor)
+        ICourtExtractor courtExtractor, ICitations citations)
     {
         this.main = main;
         this.judgment = judgment;
         this.courtExtractor = courtExtractor;
+        this.citations = citations;
         ExternalAttachments = attachments;
     }
 
@@ -87,10 +89,10 @@ internal class WMetadata : IMetadata
 
     public virtual IEnumerable<IDocJurisdiction> Jurisdictions => Util.Descendants<IDocJurisdiction>(judgment.Header);
 
-    public virtual int? Year => ShortUriComponent is null ? null : Citations.YearFromUriComponent(ShortUriComponent);
+    public virtual int? Year => ShortUriComponent is null ? null : citations.YearFromUriComponent(ShortUriComponent);
 
     public virtual int? Number =>
-        ShortUriComponent is null ? null : Citations.NumberFromUriComponent(ShortUriComponent);
+        ShortUriComponent is null ? null : citations.NumberFromUriComponent(ShortUriComponent);
 
     public virtual string? Cite
     {
@@ -104,14 +106,14 @@ internal class WMetadata : IMetadata
             var cite = GetFirstOrDefaultFromHeaderOrCoverPage<INeutralCitation>();
             if (cite is not null)
             {
-                field = Citations.Normalize(cite.Text);
+                field = citations.Normalize(cite.Text);
                 return field;
             }
 
             var cite2 = GetFirstOrDefaultFromHeaderOrCoverPage<INeutralCitation2>();
             if (cite2 is not null)
             {
-                field = Citations.Normalize(cite2.Text);
+                field = citations.Normalize(cite2.Text);
             }
 
             return field;
@@ -140,7 +142,7 @@ internal class WMetadata : IMetadata
 
             if (Cite is not null)
             {
-                field = Citations.MakeUriComponent(Cite);
+                field = citations.MakeUriComponent(Cite);
             }
 
             return field;

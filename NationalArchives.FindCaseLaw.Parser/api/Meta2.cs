@@ -10,6 +10,8 @@ namespace UK.Gov.NationalArchives.Judgments.Api;
 
 internal class MetaWrapper : IOutsideMetadata {
 
+    private static readonly ICitations Citations = new Citations();
+
     internal Meta Meta { get; init; }
 
     public string ShortUriComponent => URI.ExtractShortURIComponent(Meta.Uri);

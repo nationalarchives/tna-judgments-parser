@@ -12,6 +12,8 @@ namespace test.model;
 
 public class TestCitations
 {
+    private readonly Citations citations = new();
+
     [Theory]
     [InlineData("[2020] UKSC 1", "[2020] UKSC 1")]
     [InlineData("[2020] uksc 01", "[2020] UKSC 1")]
@@ -19,7 +21,7 @@ public class TestCitations
     [InlineData("  [2020]   UKSC   1  ", "[2020] UKSC 1")]
     public void Normalize_UkscAndUkpc_ReturnsCanonicalForm(string cite, string expected)
     {
-        Citations.Normalize(cite).ShouldBe(expected);
+        citations.Normalize(cite).ShouldBe(expected);
     }
 
     [Theory]
@@ -30,7 +32,7 @@ public class TestCitations
     [InlineData("[2020] EWCA 5 Crim", "[2020] EWCA Crim 5")]
     public void Normalize_Ewca_ReturnsCanonicalForm(string cite, string expected)
     {
-        Citations.Normalize(cite).ShouldBe(expected);
+        citations.Normalize(cite).ShouldBe(expected);
     }
 
     [Theory]
@@ -50,7 +52,7 @@ public class TestCitations
     [InlineData("[2020] EWHC 5 (scco)", "[2020] EWHC 5 (SCCO)")]
     public void Normalize_Ewhc_ReturnsCanonicalForm(string cite, string expected)
     {
-        Citations.Normalize(cite).ShouldBe(expected);
+        citations.Normalize(cite).ShouldBe(expected);
     }
 
     [Theory]
@@ -67,7 +69,7 @@ public class TestCitations
     [InlineData("[2020] ewcr 05", "[2020] EWCR 5")]
     public void Normalize_FamilyAndCourtOfProtectionCourts_ReturnsCanonicalForm(string cite, string expected)
     {
-        Citations.Normalize(cite).ShouldBe(expected);
+        citations.Normalize(cite).ShouldBe(expected);
     }
 
     [Theory]
@@ -88,7 +90,7 @@ public class TestCitations
     [InlineData("[2020] UKFTT 5 (HESC)", "[2020] UKFTT 5 (HESC)")]
     public void Normalize_TribunalCourts_ReturnsCanonicalForm(string cite, string expected)
     {
-        Citations.Normalize(cite).ShouldBe(expected);
+        citations.Normalize(cite).ShouldBe(expected);
     }
 
     [Theory]
@@ -102,13 +104,13 @@ public class TestCitations
     [InlineData("2020 UKSC 1")]
     public void Normalize_UnrecognisedFormat_ReturnsNull(string cite)
     {
-        Citations.Normalize(cite).ShouldBeNull();
+        citations.Normalize(cite).ShouldBeNull();
     }
 
     [Fact]
     public void Normalize_NullCite_Throws()
     {
-        Should.Throw<ArgumentNullException>(() => Citations.Normalize(null!));
+        Should.Throw<ArgumentNullException>(() => citations.Normalize(null!));
     }
 
     [Theory]
@@ -130,7 +132,7 @@ public class TestCitations
     public void Normalize_NumberIsAllZeros_ReturnsNull(string cite)
     {
         // the leading-zero strip leaves an empty string, so the match is treated as non-authoritative
-        Citations.Normalize(cite).ShouldBeNull();
+        citations.Normalize(cite).ShouldBeNull();
     }
 
     [Theory]
@@ -158,7 +160,7 @@ public class TestCitations
     [InlineData("[2020] UKFTT 5 (HESC)", "ukftt/hesc/2020/5")]
     public void MakeUriComponent_NormalizedCitation_ReturnsLowercaseUriPath(string normalized, string expected)
     {
-        Citations.MakeUriComponent(normalized).ShouldBe(expected);
+        citations.MakeUriComponent(normalized).ShouldBe(expected);
     }
 
     [Theory]
@@ -167,7 +169,7 @@ public class TestCitations
     [InlineData("[2020] EWHC 0042 (Ch)", "ewhc/ch/2020/42")]
     public void MakeUriComponent_NumberWithLeadingZeros_DropsLeadingZeros(string cite, string expected)
     {
-        Citations.MakeUriComponent(cite).ShouldBe(expected);
+        citations.MakeUriComponent(cite).ShouldBe(expected);
     }
 
     [Theory]
@@ -176,13 +178,13 @@ public class TestCitations
     [InlineData("")]
     public void MakeUriComponent_UnrecognisedOrDenormalizedInput_ReturnsNull(string normalized)
     {
-        Citations.MakeUriComponent(normalized).ShouldBeNull();
+        citations.MakeUriComponent(normalized).ShouldBeNull();
     }
 
     [Fact]
     public void MakeUriComponent_NullInput_Throws()
     {
-        Should.Throw<ArgumentNullException>(() => Citations.MakeUriComponent(null!));
+        Should.Throw<ArgumentNullException>(() => citations.MakeUriComponent(null!));
     }
 
     [Theory]
@@ -192,7 +194,7 @@ public class TestCitations
     [InlineData("ewca/civ/2020/1/press-summary/2")]
     public void IsValidUriComponent_WellFormedUri_ReturnsTrue(string uri)
     {
-        Citations.IsValidUriComponent(uri).ShouldBeTrue();
+        citations.IsValidUriComponent(uri).ShouldBeTrue();
     }
 
     [Theory]
@@ -203,13 +205,13 @@ public class TestCitations
     [InlineData("")]
     public void IsValidUriComponent_MalformedUri_ReturnsFalse(string uri)
     {
-        Citations.IsValidUriComponent(uri).ShouldBeFalse();
+        citations.IsValidUriComponent(uri).ShouldBeFalse();
     }
 
     [Fact]
     public void IsValidUriComponent_NullUri_Throws()
     {
-        Should.Throw<ArgumentNullException>(() => Citations.IsValidUriComponent(null!));
+        Should.Throw<ArgumentNullException>(() => citations.IsValidUriComponent(null!));
     }
 
     [Theory]
@@ -218,20 +220,20 @@ public class TestCitations
     [InlineData("ewftt/tc/1999/42", 1999)]
     public void YearFromUriComponent_ValidUri_ReturnsYear(string uri, int expected)
     {
-        Citations.YearFromUriComponent(uri).ShouldBe(expected);
+        citations.YearFromUriComponent(uri).ShouldBe(expected);
     }
 
     [Fact]
     public void YearFromUriComponent_NullUri_ReturnsNull()
     {
-        Citations.YearFromUriComponent(null).ShouldBeNull();
+        citations.YearFromUriComponent(null).ShouldBeNull();
     }
 
     [Fact]
     public void YearFromUriComponent_UnrecognisedUri_Throws()
     {
         // the method assumes a matching uri and parses an empty capture group when it doesn't find one
-        Should.Throw<FormatException>(() => Citations.YearFromUriComponent("not a uri"));
+        Should.Throw<FormatException>(() => citations.YearFromUriComponent("not a uri"));
     }
 
     [Theory]
@@ -240,19 +242,19 @@ public class TestCitations
     [InlineData("ewftt/tc/1999/007", 7)]
     public void NumberFromUriComponent_ValidUri_ReturnsNumber(string uri, int expected)
     {
-        Citations.NumberFromUriComponent(uri).ShouldBe(expected);
+        citations.NumberFromUriComponent(uri).ShouldBe(expected);
     }
 
     [Fact]
     public void NumberFromUriComponent_NullUri_ReturnsNull()
     {
-        Citations.NumberFromUriComponent(null).ShouldBeNull();
+        citations.NumberFromUriComponent(null).ShouldBeNull();
     }
 
     [Fact]
     public void NumberFromUriComponent_UnrecognisedUri_Throws()
     {
-        Should.Throw<FormatException>(() => Citations.NumberFromUriComponent("not a uri"));
+        Should.Throw<FormatException>(() => citations.NumberFromUriComponent("not a uri"));
     }
 
     [Theory]
@@ -263,7 +265,7 @@ public class TestCitations
     [InlineData("[2016] UKUT 123 (IAC)", 2016)]
     public void YearFromNcn_NormalizedNcn_ReturnsYear(string ncn, int expected)
     {
-        Citations.YearFromNcn(ncn).ShouldBe(expected);
+        citations.YearFromNcn(ncn).ShouldBe(expected);
     }
 
     [Theory]
@@ -273,7 +275,7 @@ public class TestCitations
     [InlineData("[2020] uksc 1")]
     public void YearFromNcn_NullUnrecognisedOrDenormalizedNcn_ReturnsNull(string? ncn)
     {
-        Citations.YearFromNcn(ncn).ShouldBeNull();
+        citations.YearFromNcn(ncn).ShouldBeNull();
     }
 
     [Theory]
@@ -284,7 +286,7 @@ public class TestCitations
     [InlineData("[2016] UKUT 123 (IAC)", 123)]
     public void NumberFromNcn_NormalizedNcn_ReturnsNumber(string ncn, int expected)
     {
-        Citations.NumberFromNcn(ncn).ShouldBe(expected);
+        citations.NumberFromNcn(ncn).ShouldBe(expected);
     }
 
     [Theory]
@@ -294,6 +296,6 @@ public class TestCitations
     [InlineData("[2020] uksc 1")]
     public void NumberFromNcn_NullUnrecognisedOrDenormalizedNcn_ReturnsNull(string? ncn)
     {
-        Citations.NumberFromNcn(ncn).ShouldBeNull();
+        citations.NumberFromNcn(ncn).ShouldBeNull();
     }
 }

@@ -4,9 +4,20 @@ using System.Text.RegularExpressions;
 
 namespace UK.Gov.Legislation.Judgments;
 
-public class Citations
+public interface ICitations
 {
-    public static string? Normalize(string cite)
+    string? Normalize(string cite);
+    string? MakeUriComponent(string normalized);
+    bool IsValidUriComponent(string uri);
+    int? YearFromUriComponent(string? uri);
+    int? NumberFromUriComponent(string? uri);
+    int? YearFromNcn(string? normalizedNcn);
+    int? NumberFromNcn(string? normalizedNcn);
+}
+
+public class Citations : ICitations
+{
+    public string? Normalize(string cite)
     {
         cite = Regex.Replace(cite, @"\s+", " ").Trim();
         var match = Regex.Match(cite, @"^\[(\d{4})\] (UKSC|UKPC) (\d+)$", RegexOptions.IgnoreCase);
@@ -174,7 +185,7 @@ public class Citations
         return null;
     }
 
-    private static (string court, int year, int number, string? subdivision)? ParseNcn(string normalizedNcn)
+    private (string court, int year, int number, string? subdivision)? ParseNcn(string normalizedNcn)
     {
         Match match;
         match = Regex.Match(normalizedNcn, @"^\[(\d{4})\] (UKSC|UKPC) (\d+)$");
@@ -310,7 +321,7 @@ public class Citations
         return null;
     }
 
-    public static string? MakeUriComponent(string normalized)
+    public string? MakeUriComponent(string normalized)
     {
         if (ParseNcn(normalized) is not var (court, year, number, subdivision))
         {
@@ -321,12 +332,12 @@ public class Citations
         return uri.ToLower();
     }
 
-    public static bool IsValidUriComponent(string uri)
+    public bool IsValidUriComponent(string uri)
     {
         return Regex.IsMatch(uri, @"^[a-z]+(/[a-z]+[1-3]?)?/\d{4}/\d+(/press-summary/\d+)?$");
     }
 
-    public static int? YearFromUriComponent(string? uri)
+    public int? YearFromUriComponent(string? uri)
     {
         if (uri is null)
         {
@@ -337,7 +348,7 @@ public class Citations
         return int.Parse(year);
     }
 
-    public static int? NumberFromUriComponent(string? uri)
+    public int? NumberFromUriComponent(string? uri)
     {
         if (uri is null)
         {
@@ -348,12 +359,12 @@ public class Citations
         return int.Parse(num);
     }
 
-    public static int? YearFromNcn(string? normalizedNcn)
+    public int? YearFromNcn(string? normalizedNcn)
     {
         return normalizedNcn is null ? null : ParseNcn(normalizedNcn)?.year;
     }
 
-    public static int? NumberFromNcn(string? normalizedNcn)
+    public int? NumberFromNcn(string? normalizedNcn)
     {
         return normalizedNcn is null ? null : ParseNcn(normalizedNcn)?.number;
     }

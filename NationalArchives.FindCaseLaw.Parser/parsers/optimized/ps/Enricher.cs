@@ -13,6 +13,8 @@ namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries;
 
 internal class Enricher
 {
+    private static readonly ICitations Citations = new Citations();
+
     internal static WLine EnrichDocType(WLine line)
     {
         if (!line.Contents.All(i => i is WText))

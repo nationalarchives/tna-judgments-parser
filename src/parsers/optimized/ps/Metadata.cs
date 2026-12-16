@@ -30,6 +30,8 @@ internal class Resource : IResource
 
 internal class Metadata : IAknMetadata
 {
+    private static readonly ICitations Citations = new Citations();
+
     private readonly IResource UKSC = new Resource
     {
         ID = "uksc",
@@ -215,6 +217,8 @@ internal class Metadata : IAknMetadata
 
 internal class CombinedMetadata : IAknMetadata
 {
+    private static readonly ICitations Citations = new Citations();
+
     private Metadata InternalMetadata { get; }
 
     private IOutsideMetadata ExternalMetadata { get; }

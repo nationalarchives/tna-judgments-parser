@@ -9,6 +9,8 @@ namespace UK.Gov.NationalArchives.Enrichment;
 
 internal class CaseLawRef
 {
+    private static readonly ICitations Citations = new Citations();
+
     private static WRef MakeRef(string ncn, RunProperties rProps)
     {
         var normalized = Citations.Normalize(ncn);

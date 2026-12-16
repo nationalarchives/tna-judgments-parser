@@ -40,6 +40,8 @@ internal class MetadataTransformer(
     ITracker tracker)
     : IMetadataTransformer
 {
+    private static readonly ICitations Citations = new Citations();
+
     public FullTreMetadata CreateFullTreMetadata(string bundleSourceFilename,
         string primarySourceFilename, string sourceMimeType, string sourceHash, Image[] images, Meta responseMeta,
         List<IMetadataField> externalMetadataFields, bool xmlContainsDocumentText)
