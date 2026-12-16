@@ -15,10 +15,6 @@ using NationalArchives.FindCaseLaw.Utils.Metadata;
 using NationalArchives.FindCaseLaw.Utils.Metadata.Enums;
 using NationalArchives.FindCaseLaw.Utils.Metadata.MetadataFieldTypes;
 
-using TRE.Metadata;
-using TRE.Metadata.Enums;
-using TRE.Metadata.MetadataFieldTypes;
-
 using UK.Gov.Legislation.Judgments;
 
 using Xunit;
@@ -38,7 +34,8 @@ public class TestMetadataTransformer
     public TestMetadataTransformer()
     {
         options = BacklogParserOptionsHelper.Create(autoPublish: true);
-        metadataTransformer = new MetadataTransformer(options, fakeTimeProvider, mockTracker.Object);
+        metadataTransformer = new MetadataTransformer(options, fakeTimeProvider, mockTracker.Object,
+            Mock.Of<ICitations>());
     }
 
     [Theory]

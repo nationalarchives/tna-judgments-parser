@@ -37,6 +37,7 @@ internal class BacklogParserWorker(
     ITracker tracker,
     IBucket bucket,
     IMetadataTransformer metadataTransformer,
+    IStubBuilder stubBuilder,
     IOptions<BacklogParserOptions> backlogParserOptions) : IBacklogParserWorker
 {
     public async Task<int> RunAsync()
@@ -147,14 +148,12 @@ internal class BacklogParserWorker(
         return response;
     }
 
-    internal static Api.Response MakeStubResponse(CsvLine csvLine)
+    internal Api.Response MakeStubResponse(CsvLine csvLine)
     {
-        var stubMetadata = MetadataTransformer.MakeMetadata(csvLine);
-        var stub = Stub.Make(stubMetadata);
-
+        var stubMetadata = metadataTransformer.MakeMetadata(csvLine);
         return new Api.Response
         {
-            Xml = stub.Serialize(),
+            Xml = stubBuilder.Build(stubMetadata),
             Meta = new Api.Meta
             {
                 DocumentType = "decision",

@@ -235,6 +235,8 @@ public class Program
         }
 
         services.AddScoped<IMetadataTransformer, MetadataTransformer>();
+        services.AddScoped<IStubBuilder, StubBuilder>();
+        services.AddScoped<UK.Gov.Legislation.Judgments.ICitations, UK.Gov.Legislation.Judgments.Citations>();
         services.AddScoped<TimeProvider>(_ => TimeProvider.System);
         services.AddSingleton<IFileSystem, FileSystem>();
 

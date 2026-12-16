@@ -9,7 +9,7 @@ using Party = UK.Gov.NationalArchives.CaseLaw.Model.Party;
 
 namespace Backlog.Src;
 
-internal class StubMetadata
+internal record StubMetadata
 {
     internal JudgmentType Type { get; init; }
 

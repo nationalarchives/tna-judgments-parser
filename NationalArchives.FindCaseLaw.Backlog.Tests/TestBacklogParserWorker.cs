@@ -1,79 +1,81 @@
-using System;
-
 using Backlog;
+using Backlog.Csv;
+using Backlog.Src;
+using Backlog.Tracking;
+
+using Microsoft.Extensions.Logging;
+
+using Moq;
 
 using Shouldly;
 
+using UK.Gov.Legislation.Judgments;
+
 using Xunit;
+
+using Api = UK.Gov.NationalArchives.Judgments.Api;
 
 namespace NationalArchives.FindCaseLaw.Backlog.Tests;
 
 public class TestBacklogParserWorker
 {
-    [Fact]
-    public void MakeStubResponse_SetsDocumentTypeToDecision()
-    {
-        var csvLine = CsvMetadataLineHelper.DummyLineWithClaimants;
+    private readonly CsvLine csvLine = CsvMetadataLineHelper.DummyLineWithClaimants;
+    private readonly Mock<IMetadataTransformer> mockMetadataTransformer = new();
+    private readonly Mock<IStubBuilder> mockStubBuilder = new();
+    private readonly BacklogParserWorker backlogParserWorker;
 
-        var result = BacklogParserWorker.MakeStubResponse(csvLine);
+    public TestBacklogParserWorker()
+    {
+        backlogParserWorker = new BacklogParserWorker(
+            Mock.Of<ILogger<BacklogParserWorker>>(),
+            Mock.Of<Api.IParser>(),
+            Mock.Of<IBacklogFiles>(),
+            Mock.Of<ICsvMetadataReader>(),
+            Mock.Of<ITracker>(),
+            Mock.Of<IBucket>(),
+            mockMetadataTransformer.Object,
+            mockStubBuilder.Object,
+            BacklogParserOptionsHelper.Create());
+    }
+
+    [Fact]
+    public void MakeStubResponse_SetsXmlFromStubBuilder()
+    {
+        var stubMetadata = new StubMetadata
+        {
+            Court = Courts.GetByCode("ET"),
+            Date = Mock.Of<INamedDate>(d => d.Date == "2026-07-08"),
+            Name = "some claimant v some respondent",
+            Cite = "My NCN",
+            SourceFormat = null!
+        };
+        mockMetadataTransformer.Setup(t => t.MakeMetadata(csvLine)).Returns(stubMetadata);
+        mockStubBuilder.Setup(b => b.Build(stubMetadata)).Returns("<stub xml/>");
+
+        var result = backlogParserWorker.MakeStubResponse(csvLine);
+
+        result.Xml.ShouldBe("<stub xml/>");
+    }
+
+    [Fact]
+    public void MakeStubResponse_CopiesStubMetadataIntoMeta()
+    {
+        var stubMetadata = new StubMetadata
+        {
+            Court = Courts.GetByCode("ET"),
+            Date = Mock.Of<INamedDate>(d => d.Date == "2026-07-08"),
+            Name = "some claimant v some respondent",
+            Cite = "My NCN",
+            SourceFormat = null!
+        };
+        mockMetadataTransformer.Setup(t => t.MakeMetadata(csvLine)).Returns(stubMetadata);
+
+        var result = backlogParserWorker.MakeStubResponse(csvLine);
 
         result.Meta.DocumentType.ShouldBe("decision");
-    }
-
-    [Fact]
-    public void MakeStubResponse_SetsCourt()
-    {
-        var csvLine = CsvMetadataLineHelper.DummyLineWithClaimants with { Court = "ET" };
-
-        var result = BacklogParserWorker.MakeStubResponse(csvLine);
-
         result.Meta.Court.ShouldBe("ET");
-    }
-
-    [Fact]
-    public void MakeStubResponse_SetsDate()
-    {
-        var csvLine = CsvMetadataLineHelper.DummyLineWithClaimants with
-        {
-            DecisionDateTime = new DateTime(2026, 07, 08, 09, 10, 11, 12, DateTimeKind.Utc)
-        };
-
-        var result = BacklogParserWorker.MakeStubResponse(csvLine);
-
         result.Meta.Date.ShouldBe("2026-07-08");
-    }
-
-    [Fact]
-    public void MakeStubResponse_SetsName()
-    {
-        var csvLine = CsvMetadataLineHelper.DummyLineWithClaimants with
-        {
-            Claimants = "some claimant",
-            Respondent = "some respondent"
-        };
-
-        var result = BacklogParserWorker.MakeStubResponse(csvLine);
-
         result.Meta.Name.ShouldBe("some claimant v some respondent");
-    }
-
-    [Fact]
-    public void MakeStubResponse_WithNcn_PutsNcnIntoCite()
-    {
-        var csvLine = CsvMetadataLineHelper.DummyLineWithClaimants with { Ncn = "My NCN" };
-
-        var result = BacklogParserWorker.MakeStubResponse(csvLine);
-
         result.Meta.Cite.ShouldBe("My NCN");
-    }
-
-    [Fact]
-    public void MakeStubResponse_WithoutNcn_SetsCiteToNull()
-    {
-        var csvLine = CsvMetadataLineHelper.DummyLineWithClaimants with { Ncn = null };
-
-        var result = BacklogParserWorker.MakeStubResponse(csvLine);
-
-        result.Meta.Cite.ShouldBeNull();
     }
 }
