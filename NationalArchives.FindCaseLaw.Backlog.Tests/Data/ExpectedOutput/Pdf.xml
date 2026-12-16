@@ -2,30 +2,6 @@
 <akomaNtoso xmlns="http://docs.oasis-open.org/legaldocml/ns/akn/3.0">
   <judgment name="decision">
     <meta>
-      <identification source="#tna">
-        <FRBRWork>
-          <FRBRthis value="" />
-          <FRBRuri value="" />
-          <FRBRdate date="2013-01-18" name="decision" />
-          <FRBRauthor href="#ukftt-grc" />
-          <FRBRcountry value="GB-UKM" />
-          <FRBRname value="Money Worries Ltd v Office of Fair Trading" />
-        </FRBRWork>
-        <FRBRExpression>
-          <FRBRthis value="" />
-          <FRBRuri value="" />
-          <FRBRdate date="2013-01-18" name="decision" />
-          <FRBRauthor href="#ukftt-grc" />
-          <FRBRlanguage language="eng" />
-        </FRBRExpression>
-        <FRBRManifestation>
-          <FRBRthis value="" />
-          <FRBRuri value="" />
-          <FRBRdate date="2025-07-29T12:47:42" name="transform" />
-          <FRBRauthor href="#tna" />
-          <FRBRformat value="application/xml" />
-        </FRBRManifestation>
-      </identification>
       <lifecycle source="#">
         <eventRef date="2013-01-18" refersTo="#decision" source="#" />
       </lifecycle>

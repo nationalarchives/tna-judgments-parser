@@ -117,24 +117,18 @@ public class TestStub
         resultXml.DoesNotHaveNodeWithName("uk:webarchiving");
     }
 
-    [Theory]
-    [InlineData("FRBRWork")]
-    [InlineData("FRBRExpression")]
-    public void Stub_WithDummyDate_AppearsInXmlAsDummyDate(string frbrNode)
+    [Fact]
+    public void Stub_WithDummyDate_ReferencesDummyEvent()
     {
-        var line = CsvMetadataLineHelper.DummyLineWithClaimants with
-        {
-            DecisionDateTime = dummyDate
-        };
+        var line = CsvMetadataLineHelper.DummyLineWithClaimants with { DecisionDateTime = dummyDate };
 
         var resultXml = Act(line);
 
-        resultXml.HasSingleNodeWithName(frbrNode)
-           .Which().HasChildMatching(
-               "FRBRdate",
-               "",
-               ("name", "dummy"), ("date", "1000-01-01")
-           );
+        resultXml.HasSingleNodeWithName("references")
+                 .Which().HasChildMatching("TLCEvent", "",
+                     ("eId", "dummy"),
+                     ("href", "#"),
+                     ("showAs", "dummy"));
     }
 
     [Fact]
@@ -167,8 +161,16 @@ public class TestStub
 
         var resultXml = Act(line);
 
-        resultXml.HasSingleNodeWithName("FRBRWork").Which().HasChildWithName("FRBRdate").Which()
-                 .HasAttribute("name", "decision").And().HasAttribute("date", "2025-01-01");
+        resultXml.HasSingleNodeWithName("lifecycle")
+                 .Which().HasChildMatching("eventRef", "",
+                     ("date", "2025-01-01"),
+                     ("refersTo", "#decision"),
+                     ("source", "#"));
+        resultXml.HasSingleNodeWithName("references")
+                 .Which().HasChildMatching("TLCEvent", "",
+                     ("eId", "decision"),
+                     ("href", "#"),
+                     ("showAs", "decision"));
     }
 
     [Fact]

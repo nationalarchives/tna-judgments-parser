@@ -1,10 +1,7 @@
 #nullable enable
 
-using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Xml;
-using System.Xml.Schema;
 
 using Backlog.Src;
 
@@ -49,89 +46,9 @@ internal class Stub
     {
         var meta = CreateAndAppend("meta", judgment);
 
-        Identification(meta);
         Lifecycle(meta);
         References(meta);
         Proprietary(meta);
-    }
-
-    private void Identification(XmlElement meta)
-    {
-        var identification = CreateAndAppend("identification", meta);
-        identification.SetAttribute("source", "#tna");
-
-        Work(identification);
-        Expression(identification);
-        Manifestation(identification);
-    }
-
-    private void Work(XmlElement identification)
-    {
-        var work = CreateAndAppend("FRBRWork", identification);
-
-        var ths = CreateAndAppend("FRBRthis", work);
-        ths.SetAttribute("value", stubMetadata.WorkThis);
-
-        var uri = CreateAndAppend("FRBRuri", work);
-        uri.SetAttribute("value", stubMetadata.WorkURI);
-
-        var date = CreateAndAppend("FRBRdate", work);
-        date.SetAttribute("date", stubMetadata.Date?.Date);
-        date.SetAttribute("name", stubMetadata.Date?.Name);
-
-        var author = CreateAndAppend("FRBRauthor", work);
-        author.SetAttribute("href", "#" + Metadata.MakeCourtId(stubMetadata.Court));
-
-        var country = CreateAndAppend("FRBRcountry", work);
-        country.SetAttribute("value", "GB-UKM");
-
-        if (stubMetadata.Name is not null)
-        {
-            var name = CreateAndAppend("FRBRname", work);
-            name.SetAttribute("value", stubMetadata.Name);
-        }
-    }
-
-    private void Expression(XmlElement identification)
-    {
-        var expr = CreateAndAppend("FRBRExpression", identification);
-
-        var ths = CreateAndAppend("FRBRthis", expr);
-        ths.SetAttribute("value", stubMetadata.ExpressionThis);
-
-        var uri = CreateAndAppend("FRBRuri", expr);
-        uri.SetAttribute("value", stubMetadata.ExpressionUri);
-
-        var date = CreateAndAppend("FRBRdate", expr);
-        date.SetAttribute("date", stubMetadata.Date?.Date);
-        date.SetAttribute("name", stubMetadata.Date?.Name);
-
-        var author = CreateAndAppend("FRBRauthor", expr);
-        author.SetAttribute("href", "#" + Metadata.MakeCourtId(stubMetadata.Court));
-
-        var lang = CreateAndAppend("FRBRlanguage", expr);
-        lang.SetAttribute("language", "eng");
-    }
-
-    private void Manifestation(XmlElement identification)
-    {
-        var mani = CreateAndAppend("FRBRManifestation", identification);
-
-        var ths = CreateAndAppend("FRBRthis", mani);
-        ths.SetAttribute("value", stubMetadata.ManifestationThis);
-
-        var uri = CreateAndAppend("FRBRuri", mani);
-        uri.SetAttribute("value", stubMetadata.ManifestationUri);
-
-        var date = CreateAndAppend("FRBRdate", mani);
-        date.SetAttribute("date", DateTime.UtcNow.ToString("s"));
-        date.SetAttribute("name", "transform");
-
-        var author = CreateAndAppend("FRBRauthor", mani);
-        author.SetAttribute("href", "#tna");
-
-        var format = CreateAndAppend("FRBRformat", mani);
-        format.SetAttribute("value", "application/xml");
     }
 
     private void Lifecycle(XmlElement meta)
@@ -140,7 +57,7 @@ internal class Stub
         {
             return;
         }
-        
+
         var lifecycle = CreateAndAppend("lifecycle", meta);
         lifecycle.SetAttribute("source", "#");
 
@@ -249,12 +166,6 @@ internal class Stub
         var body = CreateAndAppend("judgmentBody", judgment);
         var decision = CreateAndAppend("decision", body);
         CreateAndAppend("p", decision);
-    }
-
-    public List<ValidationEventArgs> Validate()
-    {
-        Validator validator = new();
-        return validator.Validate(document);
     }
 
     public string Serialize()

@@ -272,11 +272,9 @@ public class MetadataTests(ITestOutputHelper testOutputHelper) : BaseEndToEndTes
 
         var doc = GetXmlDocumentFromS3();
 
-        // Assert - dummy date is in FRBR Work and Expression
-        doc.HasSingleNodeWithName("FRBRWork")
-           .Which().HasChildMatching("FRBRdate", "", ("name", "dummy"), ("date", "1000-01-01"));
-        doc.HasSingleNodeWithName("FRBRExpression")
-           .Which().HasChildMatching("FRBRdate", "", ("name", "dummy"), ("date", "1000-01-01"));
+        // Assert - dummy date is referenced as a dummy event
+        doc.HasSingleNodeWithName("references")
+           .Which().HasChildMatching("TLCEvent", "", ("eId", "dummy"), ("href", "#"), ("showAs", "dummy"));
 
         // Assert - lifecycle is not present because we have no real date
         doc.DoesNotHaveNodeWithName("lifecycle");
