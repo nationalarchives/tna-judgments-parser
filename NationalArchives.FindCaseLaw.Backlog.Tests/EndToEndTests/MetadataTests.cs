@@ -244,7 +244,7 @@ public class MetadataTests(ITestOutputHelper testOutputHelper) : BaseEndToEndTes
     }
 
     [Fact]
-    public void ProcessBacklogTribunal_PdfWithDummyDecisionDate_OutputsDummyDate()
+    public void ProcessBacklogTribunal_PdfWithDummyDecisionDate_OmitsDateEvents()
     {
         var originalFileName = "test.pdf";
 
@@ -272,14 +272,10 @@ public class MetadataTests(ITestOutputHelper testOutputHelper) : BaseEndToEndTes
 
         var doc = GetXmlDocumentFromS3();
 
-        // Assert - dummy date is in FRBR Work and Expression
-        doc.HasSingleNodeWithName("FRBRWork")
-           .Which().HasChildMatching("FRBRdate", "", ("name", "dummy"), ("date", "1000-01-01"));
-        doc.HasSingleNodeWithName("FRBRExpression")
-           .Which().HasChildMatching("FRBRdate", "", ("name", "dummy"), ("date", "1000-01-01"));
-
-        // Assert - lifecycle is not present because we have no real date
+        // Assert - no date events are present because we have no real date
         doc.DoesNotHaveNodeWithName("lifecycle");
+        doc.HasSingleNodeWithName("references")
+           .Which().DoesNotHaveChildWithName("TLCEvent");
 
         // Assert proprietary node uses year from cite not dummy date
         doc.HasSingleNodeWithName("proprietary")
