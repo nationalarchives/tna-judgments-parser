@@ -1,6 +1,11 @@
 using System;
 
 using Backlog.Src;
+using Backlog.Tracking;
+
+using Microsoft.Extensions.Time.Testing;
+
+using Moq;
 
 using Shouldly;
 
@@ -13,6 +18,15 @@ namespace NationalArchives.FindCaseLaw.Backlog.Tests.MetadataTests;
 public class TestMakeMetadata
 {
     private readonly DateTime dummyDate = new(1000, 01, 01, 00, 00, 00, 00, DateTimeKind.Utc);
+
+    private readonly Mock<ICitations> mockCitations = new();
+    private readonly MetadataTransformer metadataTransformer;
+
+    public TestMakeMetadata()
+    {
+        metadataTransformer = new MetadataTransformer(BacklogParserOptionsHelper.Create(), new FakeTimeProvider(),
+            Mock.Of<ITracker>(), mockCitations.Object);
+    }
 
     [Fact]
     public void MakeMetadata_WithBasicLine_CreatesCorrectMetadata()
@@ -36,7 +50,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.NotNull(result);
@@ -79,7 +93,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.NotNull(result);
@@ -113,7 +127,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.SourceFormat);
@@ -129,7 +143,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Equal("application/vnd.openxmlformats-officedocument.wordprocessingml.document", result.SourceFormat);
@@ -145,7 +159,7 @@ public class TestMakeMetadata
         };
 
         // Act & Assert
-        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => MetadataTransformer.MakeMetadata(line));
+        var ex = Assert.Throws<ArgumentOutOfRangeException>(() => metadataTransformer.MakeMetadata(line));
         Assert.Contains("Unexpected extension .txt", ex.Message);
     }
 
@@ -160,7 +174,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Equal(Courts.FirstTierTribunal_GRC, result.Court);
@@ -176,7 +190,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Equal("IA/12345/2023", result.CaseNumbers[0]);
@@ -192,7 +206,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Equal("2023-12-25", result.Date.Date);
@@ -209,7 +223,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.NotNull(result);
@@ -226,7 +240,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.NotNull(result);
@@ -243,7 +257,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Equal("http://webarchivelink", result.WebArchivingLink);
@@ -259,7 +273,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         var actualJurisdiction = Assert.Single(result.Jurisdictions);
@@ -276,7 +290,7 @@ public class TestMakeMetadata
         };
 
         // Act
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         // Assert
         Assert.Empty(result.Jurisdictions);
@@ -287,7 +301,7 @@ public class TestMakeMetadata
     {
         var line = CsvMetadataLineHelper.DummyLineWithClaimants with { DecisionDateTime = dummyDate };
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Date.Date.ShouldBe("1000-01-01");
         result.Date.Name.ShouldBe("dummy");
@@ -301,7 +315,7 @@ public class TestMakeMetadata
             DecisionDateTime = new DateTime(2020, 11, 05, 01, 00, 00, DateTimeKind.Utc)
         };
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Date.Date.ShouldBe("2020-11-05");
         result.Date.Name.ShouldBe("decision");
@@ -310,9 +324,11 @@ public class TestMakeMetadata
     [Fact]
     public void MakeMetadata_WithNcn_SetsYearFromNcn()
     {
-        var line = CsvMetadataLineHelper.DummyLineWithClaimants with { Ncn = "[2024] UKFTT 2345 (GRC)" };
+        const string ncn = "[2024] UKFTT 2345 (GRC)";
+        var line = CsvMetadataLineHelper.DummyLineWithClaimants with { Ncn = ncn };
+        mockCitations.Setup(c => c.YearFromNcn(ncn)).Returns(2024);
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Year.ShouldBe(2024);
     }
@@ -320,9 +336,11 @@ public class TestMakeMetadata
     [Fact]
     public void MakeMetadata_WithNcn_SetsNumberFromNcn()
     {
-        var line = CsvMetadataLineHelper.DummyLineWithClaimants with { Ncn = "[2024] UKFTT 2345 (GRC)" };
+        const string ncn = "[2024] UKFTT 2345 (GRC)";
+        var line = CsvMetadataLineHelper.DummyLineWithClaimants with { Ncn = ncn };
+        mockCitations.Setup(c => c.NumberFromNcn(ncn)).Returns(2345);
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Number.ShouldBe(2345);
     }
@@ -336,7 +354,7 @@ public class TestMakeMetadata
             DecisionDateTime = new DateTime(2019, 03, 21, 0, 0, 0, DateTimeKind.Utc)
         };
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Year.ShouldBe(2019);
     }
@@ -346,7 +364,7 @@ public class TestMakeMetadata
     {
         var line = CsvMetadataLineHelper.DummyLineWithClaimants with { DecisionDateTime = dummyDate };
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Year.ShouldBe(null);
     }
@@ -356,7 +374,7 @@ public class TestMakeMetadata
     {
         var line = CsvMetadataLineHelper.DummyLineWithClaimants;
 
-        var result = MetadataTransformer.MakeMetadata(line);
+        var result = metadataTransformer.MakeMetadata(line);
 
         result.Number.ShouldBe(null);
     }

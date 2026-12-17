@@ -25,6 +25,7 @@ internal class Header
     {
         All = blocks;
         lineDateEnricher = new LineDateEnricher();
+        enricher = new Enricher(new Citations());
     }
 
     private enum State
@@ -44,6 +45,7 @@ internal class Header
 
     private int Idx;
     private readonly ILineDateEnricher lineDateEnricher;
+    private readonly IPressSummaryEnricher enricher;
 
     private void Split()
     {
@@ -114,7 +116,7 @@ internal class Header
             return;
         }
 
-        enriched1 = Enricher.EnrichDocType(line);
+        enriched1 = enricher.EnrichDocType(line);
         if (!ReferenceEquals(enriched1, line))
         {
             Enriched.Add(enriched1);
@@ -139,7 +141,7 @@ internal class Header
             return;
         }
 
-        var enriched1 = Enricher.EnrichDocType(line);
+        var enriched1 = enricher.EnrichDocType(line);
         if (!ReferenceEquals(enriched1, line))
         {
             Enriched.Add(enriched1);
@@ -174,7 +176,7 @@ internal class Header
         }
 
         // some have no date
-        enriched1 = Enricher.EnrichCite(line);
+        enriched1 = enricher.EnrichCite(line);
         if (!ReferenceEquals(enriched1, line))
         {
             Enriched.Add(enriched1);
@@ -182,7 +184,7 @@ internal class Header
             return;
         }
 
-        if (Enricher.IsCaseName(line))
+        if (enricher.IsCaseName(line))
         {
             var title = WDocTitle2.ConvertContents(line);
             Enriched.Add(title);
@@ -209,7 +211,7 @@ internal class Header
             return;
         }
 
-        var enriched1 = Enricher.EnrichCite(line);
+        var enriched1 = enricher.EnrichCite(line);
         if (!ReferenceEquals(enriched1, line))
         {
             Enriched.Add(enriched1);
@@ -217,7 +219,7 @@ internal class Header
             return;
         }
 
-        if (Enricher.IsCaseName(line))
+        if (enricher.IsCaseName(line))
         {
             var title = WDocTitle2.ConvertContents(line);
             Enriched.Add(title);
@@ -259,7 +261,7 @@ internal class Header
             return false;
         }
 
-        return Enricher.IsCiteOnly(line);
+        return enricher.IsCiteOnly(line);
     }
 
     private bool CaseNameHasBeenFound()
@@ -279,7 +281,7 @@ internal class Header
             return;
         }
 
-        var enriched1 = Enricher.EnrichOnAppealFrom(line);
+        var enriched1 = enricher.EnrichOnAppealFrom(line);
         if (!ReferenceEquals(enriched1, line))
         {
             Enriched.Add(enriched1);
@@ -308,7 +310,7 @@ internal class Header
             return;
         }
 
-        var enriched1 = Enricher.EnrichJustices(line);
+        var enriched1 = enricher.EnrichJustices(line);
         if (!ReferenceEquals(enriched1, line))
         {
             Enriched.Add(enriched1);

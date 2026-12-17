@@ -9,49 +9,49 @@ using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
 namespace Backlog;
 
-internal class Stub
+internal interface IStubBuilder
+{
+    string Build(StubMetadata stubMetadata);
+}
+
+internal class StubBuilder : IStubBuilder
 {
     private const string AknNamespace = "http://docs.oasis-open.org/legaldocml/ns/akn/3.0";
     private const string UkNamespace = "https://caselaw.nationalarchives.gov.uk/akn";
 
-    private readonly XmlDocument document = new();
-    private readonly StubMetadata stubMetadata;
-
-    private Stub(StubMetadata stubMetadata)
+    public string Build(StubMetadata stubMetadata)
     {
-        this.stubMetadata = stubMetadata;
+        var document = new XmlDocument();
 
         var root = CreateAndAppend("akomaNtoso", document);
 
         var main = CreateAndAppend("judgment", root);
         main.SetAttribute("name", stubMetadata.Type.ToString().ToLower());
 
-        Meta(main);
+        Meta(main, stubMetadata);
         Body(main);
+
+        return Serialize(document);
     }
 
-    internal static Stub Make(StubMetadata data)
+    private static XmlElement CreateAndAppend(string name, XmlNode parent)
     {
-        return new Stub(data);
-    }
-
-    private XmlElement CreateAndAppend(string name, XmlNode parent)
-    {
+        var document = parent as XmlDocument ?? parent.OwnerDocument!;
         var e = document.CreateElement(name, AknNamespace);
         parent.AppendChild(e);
         return e;
     }
 
-    private void Meta(XmlElement judgment)
+    private static void Meta(XmlElement judgment, StubMetadata stubMetadata)
     {
         var meta = CreateAndAppend("meta", judgment);
 
-        Lifecycle(meta);
-        References(meta);
-        Proprietary(meta);
+        Lifecycle(meta, stubMetadata);
+        References(meta, stubMetadata);
+        Proprietary(meta, stubMetadata);
     }
 
-    private void Lifecycle(XmlElement meta)
+    private static void Lifecycle(XmlElement meta, StubMetadata stubMetadata)
     {
         if (stubMetadata.Date.Date == Metadata.DummyDate)
         {
@@ -67,7 +67,7 @@ internal class Stub
         eventRef.SetAttribute("source", "#");
     }
 
-    private void References(XmlElement meta)
+    private static void References(XmlElement meta, StubMetadata stubMetadata)
     {
         var references = CreateAndAppend("references", meta);
         references.SetAttribute("source", "#tna");
@@ -91,7 +91,7 @@ internal class Stub
         }
     }
 
-    private void Proprietary(XmlElement meta)
+    private static void Proprietary(XmlElement meta, StubMetadata stubMetadata)
     {
         var proprietary = CreateAndAppend("proprietary", meta);
         proprietary.SetAttribute("xmlns:uk", UkNamespace);
@@ -148,8 +148,9 @@ internal class Stub
         CreateAndAppendUk(proprietary, "parser", Metadata.GetParserVersion());
     }
 
-    private XmlElement CreateAndAppendUk(XmlElement proprietary, string name, string value)
+    private static XmlElement CreateAndAppendUk(XmlElement proprietary, string name, string value)
     {
+        var document = proprietary.OwnerDocument;
         var e = document.CreateElement("uk", name, UkNamespace);
         proprietary.AppendChild(e);
 
@@ -157,7 +158,7 @@ internal class Stub
         return e;
     }
 
-    private void Body(XmlElement judgment)
+    private static void Body(XmlElement judgment)
     {
         CreateAndAppend("header", judgment);
         var body = CreateAndAppend("judgmentBody", judgment);
@@ -165,7 +166,7 @@ internal class Stub
         CreateAndAppend("p", decision);
     }
 
-    public string Serialize()
+    private static string Serialize(XmlDocument document)
     {
         using MemoryStream stream = new();
         Serializer.Serialize(document, stream);

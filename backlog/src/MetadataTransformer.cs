@@ -16,8 +16,6 @@ using NationalArchives.FindCaseLaw.Utils.Metadata.Enums;
 using NationalArchives.FindCaseLaw.Utils.Metadata.MetadataFieldTypes;
 
 using TRE.Metadata;
-using TRE.Metadata.Enums;
-using TRE.Metadata.MetadataFieldTypes;
 
 using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
@@ -32,12 +30,15 @@ internal interface IMetadataTransformer
         List<IMetadataField> externalMetadataFields, bool xmlContainsDocumentText);
 
     List<IMetadataField> CsvLineToMetadataFields(CsvLine csvLine);
+
+    StubMetadata MakeMetadata(CsvLine line);
 }
 
 internal class MetadataTransformer(
     IOptions<BacklogParserOptions> backlogParserOptions,
     TimeProvider timeProvider,
-    ITracker tracker)
+    ITracker tracker,
+    ICitations citations)
     : IMetadataTransformer
 {
     public FullTreMetadata CreateFullTreMetadata(string bundleSourceFilename,
@@ -91,7 +92,7 @@ internal class MetadataTransformer(
         return metadata;
     }
 
-    internal static StubMetadata MakeMetadata(CsvLine line)
+    public StubMetadata MakeMetadata(CsvLine line)
     {
         var decisionDateAsString = line.DecisionDateTime.ToString("yyyy-MM-dd");
 
@@ -104,7 +105,7 @@ internal class MetadataTransformer(
 
         var year = (hasNcn, isDummyDate) switch
         {
-            (hasNcn: true, _) => Citations.YearFromNcn(line.CleanedNcn),
+            (hasNcn: true, _) => citations.YearFromNcn(line.CleanedNcn),
             (hasNcn: false, isDummyDate: false) => line.DecisionDateTime.Year,
             (hasNcn: false, isDummyDate: true) => null
         };
@@ -122,7 +123,7 @@ internal class MetadataTransformer(
             SourceFormat = GetMimeType(line.Extension),
             Cite = line.CleanedNcn,
             Year = year,
-            Number = Citations.NumberFromNcn(line.CleanedNcn),
+            Number = citations.NumberFromNcn(line.CleanedNcn),
             WebArchivingLink = line.WebArchiving
         };
         return meta;

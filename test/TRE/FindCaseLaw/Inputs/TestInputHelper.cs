@@ -2,6 +2,8 @@ using System;
 
 using Microsoft.Extensions.Logging;
 
+using Moq;
+
 using NationalArchives.FindCaseLaw.Utils.Metadata;
 using NationalArchives.FindCaseLaw.Utils.Metadata.Enums;
 
@@ -9,6 +11,7 @@ using test.Mocks;
 
 using TRE.FindCaseLaw.Inputs;
 
+using UK.Gov.Legislation.Judgments;
 using UK.Gov.NationalArchives.Judgments.Api;
 
 using Xunit;
@@ -18,11 +21,12 @@ namespace test.TRE.FindCaseLaw.Inputs;
 public class TestInputHelper
 {
     private readonly ILogger<InputHelper> logger = new MockLogger<InputHelper>().Object;
+    private readonly Mock<ICitations> mockCitations = new();
     private readonly InputHelper inputHelper;
 
     public TestInputHelper()
     {
-        inputHelper = new InputHelper(logger);
+        inputHelper = new InputHelper(logger, mockCitations.Object);
     }
 
     [Fact]
@@ -119,6 +123,9 @@ public class TestInputHelper
                 Cite = "[1900] UKPC 2"
             }
         };
+        mockCitations.Setup(c => c.IsValidUriComponent("uksc/1900/1")).Returns(true);
+        mockCitations.Setup(c => c.Normalize("[1900] UKPC 2")).Returns("[1900] UKPC 2");
+        mockCitations.Setup(c => c.MakeUriComponent("[1900] UKPC 2")).Returns("ukpc/1900/2");
         var exception = Record.Exception(() => { inputHelper.GetMetadata(inputs); });
         Assert.Null(exception);
     }

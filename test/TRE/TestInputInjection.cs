@@ -4,6 +4,7 @@ using test.Mocks;
 
 using TRE.FindCaseLaw.Inputs;
 
+using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
 using Xunit;
@@ -15,7 +16,7 @@ namespace test.TRE;
 public class TestInputInjection
 {
     private readonly byte[] Docx1 = DocumentHelpers.ReadDocx(1);
-    private static readonly InputHelper InputHelper = new(new MockLogger<InputHelper>().Object);
+    private static readonly InputHelper InputHelper = new(new MockLogger<InputHelper>().Object, new Citations());
 
     [Fact]
     public void TestUri()
@@ -121,7 +122,7 @@ public class TestInputInjection
             Hint = hint,
             Meta = meta
         };
-        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System);
+        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System, new Citations());
         return parser.Parse(apiRequest);
     }
 

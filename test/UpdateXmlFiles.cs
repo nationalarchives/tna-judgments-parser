@@ -7,6 +7,7 @@ using System.Linq;
 using test.ApiTests;
 using test.Mocks;
 
+using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
 using Xunit;
@@ -23,7 +24,7 @@ public class UpdateXmlFiles
                   .Except([11]) //Skip 11 because it is a little more complicated
     );
 
-    private readonly Parser parser = new(new MockLogger<Parser>().Object, new Validator(), TimeProvider.System);
+    private readonly Parser parser = new(new MockLogger<Parser>().Object, new Validator(), TimeProvider.System, new Citations());
 
     /// <summary>
     ///     This is not a test - it is a utility for test data

@@ -1,4 +1,3 @@
-
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -9,15 +8,15 @@ using DocumentFormat.OpenXml.Packaging;
 using Microsoft.Extensions.Logging;
 
 using UK.Gov.Legislation.Judgments;
-using DOCX = UK.Gov.Legislation.Judgments.DOCX;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.NationalArchives.CaseLaw.Parse;
-using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
-namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries {
+using DOCX = UK.Gov.Legislation.Judgments.DOCX;
 
-class Resource : IResource {
+namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries;
 
+internal class Resource : IResource
+{
     public ResourceType Type { get; init; }
 
     public string ID { get; init; }
@@ -27,105 +26,151 @@ class Resource : IResource {
     public string ShowAs { get; init; }
 
     public string ShortForm { get; init; }
-
 }
 
-class Metadata : IAknMetadata {
+internal class Metadata : IAknMetadata
+{
+    private static readonly ICitations Citations = new Citations();
 
-    private IResource TNA = new Resource { ID = "tna", URI = "https://www.nationalarchives.gov.uk", ShowAs = "The National Archives" };
-    private IResource UKSC = new Resource { ID = "uksc", URI = Courts.SupremeCourt.URL, ShowAs = Courts.SupremeCourt.Name };
-    private IResource UKPC = new Resource { ID = "ukpc", URI = Courts.PrivyCouncil.URL, ShowAs = Courts.PrivyCouncil.Name };
+    private readonly IResource UKSC = new Resource
+    {
+        ID = "uksc",
+        URI = Courts.SupremeCourt.URL,
+        ShowAs = Courts.SupremeCourt.Name
+    };
 
-    public IResource Source { get => TNA; }
+    private readonly IResource UKPC = new Resource
+    {
+        ID = "ukpc",
+        URI = Courts.PrivyCouncil.URL,
+        ShowAs = Courts.PrivyCouncil.Name
+    };
 
-    public IResource Author { get; private init; }
+    public IResource Source { get; } = new Resource
+    {
+        ID = "tna",
+        URI = "https://www.nationalarchives.gov.uk",
+        ShowAs = "The National Archives"
+    };
 
-    internal string ShortUriComponent { get; private init; }
+    public IResource Author { get; }
 
-    public string WorkURI { get => "https://caselaw.nationalarchives.gov.uk/id/" + ShortUriComponent; }
+    internal string ShortUriComponent { get; }
 
-    public string ExpressionURI { get => "https://caselaw.nationalarchives.gov.uk/" + ShortUriComponent; }
+    public string WorkURI => "https://caselaw.nationalarchives.gov.uk/id/" + ShortUriComponent;
 
-    public INamedDate Date { get; private init; }
+    public string ExpressionURI => "https://caselaw.nationalarchives.gov.uk/" + ShortUriComponent;
 
-    public string Name { get; private init; }
+    public INamedDate Date { get; }
+
+    public string Name { get; }
 
     internal string DocType { get; init; }
 
     public IList<IResource> References = new List<IResource>();
-    IEnumerable<IResource> IAknMetadata.References { get => References; }
+    IEnumerable<IResource> IAknMetadata.References => References;
 
-    public string ProprietaryNamespace { get => "https://caselaw.nationalarchives.gov.uk/akn"; }
+    public string ProprietaryNamespace => "https://caselaw.nationalarchives.gov.uk/akn";
 
-    public IList<Tuple<String, String>> Proprietary { get; private init; }
+    public IList<Tuple<string, string>> Proprietary { get; }
 
-    public Dictionary<string, Dictionary<string, string>> CSSStyles { get; private init; }
+    public Dictionary<string, Dictionary<string, string>> CSSStyles { get; }
 
-    private static ILogger logger = Logging.Factory.CreateLogger<Metadata>();
+    private static readonly ILogger logger = Logging.Factory.CreateLogger<Metadata>();
 
-    internal Metadata(MainDocumentPart main, IEnumerable<IBlock> contents) {
-        Proprietary = new List<Tuple<String, String>>();
-        WDocDate date = Util.Descendants<WDocDate>(contents).FirstOrDefault();
-        if (date is not null) {
-            Date = new WNamedDate { Name = "release", Date = date.Date };
+    internal Metadata(MainDocumentPart main, List<IBlock> contents)
+    {
+        Proprietary = new List<Tuple<string, string>>();
+        var date = Util.Descendants<WDocDate>(contents).FirstOrDefault();
+        if (date is not null)
+        {
+            Date = new WNamedDate
+            {
+                Name = "release",
+                Date = date.Date
+            };
             logger.LogInformation("date is {0}", date.Date);
-        } else {
+        }
+        else
+        {
             logger.LogWarning("date is null");
         }
 
-        Name = makeName(contents);
+        Name = MakeName(contents);
         if (Name is null)
+        {
             logger.LogWarning("name is null");
+        }
         else
+        {
             logger.LogInformation("name is {0}", Name);
+        }
 
-        WDocType1 docType = Util.Descendants<WDocType1>(contents).FirstOrDefault();
-        if (docType is not null) {
+        var docType = Util.Descendants<WDocType1>(contents).FirstOrDefault();
+        if (docType is not null)
+        {
             DocType = docType.Name();
             logger.LogInformation("doc type is {0}", DocType);
-        } else {
-            WDocType2 docType1 = Util.Descendants<WDocType2>(contents).FirstOrDefault();
-            if (docType1 is not null) {
+        }
+        else
+        {
+            var docType1 = Util.Descendants<WDocType2>(contents).FirstOrDefault();
+            if (docType1 is not null)
+            {
                 DocType = docType1.Name();
                 logger.LogInformation("doc type is {0}", DocType);
-            } else {
+            }
+            else
+            {
                 logger.LogWarning("doc type is null");
             }
         }
 
-        string cite = Util.Descendants<WNeutralCitation>(contents).FirstOrDefault()?.Text;
-        if (cite is null)
-            cite = cite = Util.Descendants<WNeutralCitation2>(contents).FirstOrDefault()?.Text;
-        if (cite is not null) {
-            string normalized = Citations.Normalize(cite);
-            string judgmentUriComponent = Citations.MakeUriComponent(normalized);
+        var cite = Util.Descendants<WNeutralCitation>(contents).FirstOrDefault()?.Text
+            ?? Util.Descendants<WNeutralCitation2>(contents).FirstOrDefault()?.Text;
+
+        if (cite is not null)
+        {
+            var normalized = Citations.Normalize(cite);
+            var judgmentUriComponent = Citations.MakeUriComponent(normalized);
             ShortUriComponent = judgmentUriComponent + "/press-summary/1";
             logger.LogInformation("uri is {0}", ShortUriComponent);
 
-            Match match = Regex.Match(normalized, @"\[(\d{4})\] UKSC \d");
-            if (match.Success) {
+            var match = Regex.Match(normalized, @"\[(\d{4})\] UKSC \d");
+            if (match.Success)
+            {
                 Author = UKSC;
                 Proprietary.Add(new Tuple<string, string>("court", Courts.SupremeCourt.Code));
                 Proprietary.Add(new Tuple<string, string>("year", match.Groups[1].Value));
-            } else {
+            }
+            else
+            {
                 match = Regex.Match(normalized, @"\[(\d{4})\] UKPC \d");
-                if (match.Success) {
+                if (match.Success)
+                {
                     Author = UKPC;
                     Proprietary.Add(new Tuple<string, string>("court", Courts.PrivyCouncil.Code));
                     Proprietary.Add(new Tuple<string, string>("year", match.Groups[1].Value));
                 }
             }
+
             var judgmentUri = "https://caselaw.nationalarchives.gov.uk/id/" + judgmentUriComponent;
             Proprietary.Add(new Tuple<string, string>("summaryOf", judgmentUri));
             Proprietary.Add(new Tuple<string, string>("summaryOfCite", cite));
-        } else {
+        }
+        else
+        {
             logger.LogWarning("uri is null");
         }
-            Proprietary.Add(new Tuple<string, string>("parser", Legislation.Judgments.AkomaNtoso.Metadata.GetParserVersion()));
+
+        Proprietary.Add(new Tuple<string, string>("parser",
+            Legislation.Judgments.AkomaNtoso.Metadata.GetParserVersion()));
         CSSStyles = DOCX.CSS.Extract(main, "#main");
 
-        foreach (IJudge judge in Util.Descendants<WJudge>(contents)) {
-            Resource resource = new Resource {
+        foreach (IJudge judge in Util.Descendants<WJudge>(contents))
+        {
+            var resource = new Resource
+            {
                 Type = ResourceType.Person,
                 ID = judge.Id,
                 ShowAs = judge.Name
@@ -134,98 +179,135 @@ class Metadata : IAknMetadata {
         }
     }
 
-    private static string makeName(IEnumerable<IBlock> contents) {
+    private static string MakeName(IEnumerable<IBlock> contents)
+    {
         var title = Util.Descendants<IInline>(contents)
-            .Where(i => i is WDocTitle || i is WDocTitle2)
-            .Select(dt => {
-                if (dt is WDocTitle dt1) return dt1.Text;
-                if (dt is WDocTitle2 dt2) return IInline.ToString(dt2.Contents);
-                throw new Exception();
-            })
-            .FirstOrDefault();
+                        .Where(i => i is WDocTitle || i is WDocTitle2)
+                        .Select(dt =>
+                        {
+                            if (dt is WDocTitle dt1)
+                            {
+                                return dt1.Text;
+                            }
+
+                            if (dt is WDocTitle2 dt2)
+                            {
+                                return IInline.ToString(dt2.Contents);
+                            }
+
+                            throw new Exception();
+                        })
+                        .FirstOrDefault();
         if (title is null)
+        {
             return null;
+        }
+
         title = title
-            .Replace("(Appellant)", "")
-            .Replace("(Appellants)", "")
-            .Replace("(Appellant and Cross-Respondent)", "")
-            .Replace("(Respondent)", "")
-            .Replace("(Respondents)", "")
-            .Replace("(Respondent and Cross-Appellant)", "");
+                .Replace("(Appellant)", "")
+                .Replace("(Appellants)", "")
+                .Replace("(Appellant and Cross-Respondent)", "")
+                .Replace("(Respondent)", "")
+                .Replace("(Respondents)", "")
+                .Replace("(Respondent and Cross-Appellant)", "");
         title = Regex.Replace(title, @"\s+", " ").Trim();
         return "Press Summary of " + title;
     }
-
-    internal static readonly int PerfectScore = 4;
-
-    internal int Score() {
-        int score = 0;
-        if (Date is not null)
-            score += 1;
-        if (Name is not null)
-            score += 1;
-        if (DocType is not null)
-            score += 1;
-        if (ShortUriComponent is not null)
-            score += 1;
-        return score;
-    }
-
 }
 
-class CombinedMetadata : IAknMetadata {
+internal class CombinedMetadata : IAknMetadata
+{
+    private static readonly ICitations Citations = new Citations();
 
-    private Metadata InternalMetadata { get; init; }
+    private Metadata InternalMetadata { get; }
 
-    private IOutsideMetadata ExternalMetadata { get; init; }
+    private IOutsideMetadata ExternalMetadata { get; }
 
-    internal CombinedMetadata(Metadata intMeta, IOutsideMetadata extMeta) {
+    internal CombinedMetadata(Metadata intMeta, IOutsideMetadata extMeta)
+    {
         InternalMetadata = intMeta;
         ExternalMetadata = extMeta;
 
         /* set ShortUriComponent */
         if (extMeta.ShortUriComponent is not null)
+        {
             ShortUriComponent = extMeta.ShortUriComponent;
+        }
         else if (extMeta.Cite is not null)
+        {
             ShortUriComponent = Citations.MakeUriComponent(extMeta.Cite) + "/press-summary/1";
+        }
         else
+        {
             ShortUriComponent = intMeta.ShortUriComponent;
+        }
 
         /* set Proprietary */
-        string court = extMeta.Court?.Code ?? intMeta.Proprietary.Where(t => t.Item1 == "court").Select(t => t.Item2).FirstOrDefault();
-        string year = ShortUriComponent is not null ? Citations.YearFromUriComponent(ShortUriComponent).ToString() : null;
-        string summaryOfCite = extMeta.Cite ?? intMeta.Proprietary.Where(t => t.Item1 == "summaryOfCite").Select(t => t.Item2).FirstOrDefault();
+        var court = extMeta.Court?.Code ?? intMeta.Proprietary.Where(t => t.Item1 == "court")
+                                                  .Select(t => t.Item2)
+                                                  .FirstOrDefault();
+        var year = ShortUriComponent is not null ? Citations.YearFromUriComponent(ShortUriComponent).ToString() : null;
+        var summaryOfCite = extMeta.Cite ?? intMeta.Proprietary.Where(t => t.Item1 == "summaryOfCite")
+                                                   .Select(t => t.Item2)
+                                                   .FirstOrDefault();
         string summaryOf;
         if (extMeta.Cite is not null)
+        {
             summaryOf = "https://caselaw.nationalarchives.gov.uk/id/" + Citations.MakeUriComponent(extMeta.Cite);
+        }
         else if (extMeta.ShortUriComponent is not null)
-            summaryOf = "https://caselaw.nationalarchives.gov.uk/id/" + extMeta.ShortUriComponent.Substring(0, extMeta.ShortUriComponent.IndexOf("/press-summary"));
+        {
+            summaryOf = "https://caselaw.nationalarchives.gov.uk/id/"
+                + extMeta.ShortUriComponent.Substring(0, extMeta.ShortUriComponent.IndexOf("/press-summary"));
+        }
         else
-            summaryOf = intMeta.Proprietary.Where(t => t.Item1 == "summaryOf").Select(t => t.Item2).FirstOrDefault();
-        Proprietary = new List<Tuple<String, String>>();
+        {
+            summaryOf = intMeta.Proprietary.Where(t => t.Item1 == "summaryOf")
+                               .Select(t => t.Item2)
+                               .FirstOrDefault();
+        }
+
+        Proprietary = new List<Tuple<string, string>>();
         if (court is not null)
+        {
             Proprietary.Add(new Tuple<string, string>("court", court));
+        }
+
         if (year is not null)
+        {
             Proprietary.Add(new Tuple<string, string>("year", year));
+        }
+
         if (summaryOf is not null)
+        {
             Proprietary.Add(new Tuple<string, string>("summaryOf", summaryOf));
+        }
+
         if (summaryOfCite is not null)
+        {
             Proprietary.Add(new Tuple<string, string>("summaryOfCite", summaryOfCite));
-        Proprietary.Add(new Tuple<string, string>("parser", Legislation.Judgments.AkomaNtoso.Metadata.GetParserVersion()));
+        }
+
+        Proprietary.Add(new Tuple<string, string>("parser",
+            Legislation.Judgments.AkomaNtoso.Metadata.GetParserVersion()));
     }
 
     public IResource Source => InternalMetadata.Source;
 
     public IResource Author => InternalMetadata.Author;
 
-    private string ShortUriComponent { get; init; }
+    private string ShortUriComponent { get; }
 
     public string WorkURI => "https://caselaw.nationalarchives.gov.uk/id/" + ShortUriComponent;
 
     public string ExpressionURI => "https://caselaw.nationalarchives.gov.uk/" + ShortUriComponent;
 
     public INamedDate Date => ExternalMetadata.Date is not null
-        ? new WNamedDate { Name = "release", Date = ExternalMetadata.Date }
+        ? new WNamedDate
+        {
+            Name = "release",
+            Date = ExternalMetadata.Date
+        }
         : InternalMetadata.Date;
 
     public string Name => ExternalMetadata.Name ?? InternalMetadata.Name;
@@ -237,7 +319,4 @@ class CombinedMetadata : IAknMetadata {
     public IList<Tuple<string, string>> Proprietary { get; init; }
 
     public Dictionary<string, Dictionary<string, string>> CSSStyles => InternalMetadata.CSSStyles;
-
-}
-
 }

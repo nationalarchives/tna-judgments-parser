@@ -12,6 +12,7 @@ using NationalArchives.FindCaseLaw.Utils.Metadata.MetadataFieldTypes;
 
 using test.Mocks;
 
+using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
 using Xunit;
@@ -33,7 +34,7 @@ public class TestParser_Judgments
 
     private static readonly DateTimeOffset Now = new(2024, 6, 1, 10, 30, 0, TimeSpan.Zero);
 
-    private readonly Parser parser = new(new MockLogger<Parser>().Object, new Validator(), new FakeTimeProvider(Now));
+    private readonly Parser parser = new(new MockLogger<Parser>().Object, new Validator(), new FakeTimeProvider(Now), new Citations());
 
     [Theory]
     [MemberData(nameof(IndicesTheoryData))]

@@ -20,23 +20,30 @@ namespace test.model2;
 
 public class TestWMetadata
 {
+    private readonly Mock<ICitations> mockCitations = new();
+
+    public TestWMetadata()
+    {
+        mockCitations.Setup(c => c.Normalize(It.IsAny<string>())).Returns((string cite) => cite);
+    }
+
     private static ILine LineWith(params IInline[] contents)
     {
         return Mock.Of<ILine>(l => l.Contents == contents);
     }
 
-    private static WMetadata CreateWMetadata(IJudgment judgment)
+    private WMetadata CreateWMetadata(IJudgment judgment)
     {
         return CreateWMetadata(judgment, Mock.Of<ICourtExtractor>());
     }
 
 
-    private static WMetadata CreateWMetadata(IJudgment judgment, ICourtExtractor courtExtractor)
+    private WMetadata CreateWMetadata(IJudgment judgment, ICourtExtractor courtExtractor)
     {
         var emptyWordDoc = WordprocessingDocument.Create(new MemoryStream(), WordprocessingDocumentType.Document);
         emptyWordDoc.AddMainDocumentPart();
 
-        return new WMetadata(emptyWordDoc.MainDocumentPart!, judgment, [], courtExtractor);
+        return new WMetadata(emptyWordDoc.MainDocumentPart!, judgment, [], courtExtractor, mockCitations.Object);
     }
 
     private static Mock<IJudgment> SetupMockJudgment(IEnumerable<IAnnex>? annexes = null,
@@ -179,6 +186,7 @@ public class TestWMetadata
         var mockJudgment = SetupMockJudgment(
             header: [LineWith(new WNeutralCitation("[2020] ewhc 100 (ch)", null))]
         );
+        mockCitations.Setup(c => c.Normalize("[2020] ewhc 100 (ch)")).Returns("[2020] EWHC 100 (Ch)");
         var wMetadata = CreateWMetadata(mockJudgment.Object);
 
         wMetadata.Cite.ShouldBe("[2020] EWHC 100 (Ch)");
@@ -219,6 +227,9 @@ public class TestWMetadata
     public void ShortUriComponentYearAndNumber_NeutralCitationInHeader_AreDerivedFromCite()
     {
         var mockJudgment = SetupMockJudgment(header: [LineWith(new WNeutralCitation("[2020] EWHC 100 (Ch)", null))]);
+        mockCitations.Setup(c => c.MakeUriComponent("[2020] EWHC 100 (Ch)")).Returns("ewhc/ch/2020/100");
+        mockCitations.Setup(c => c.YearFromUriComponent("ewhc/ch/2020/100")).Returns(2020);
+        mockCitations.Setup(c => c.NumberFromUriComponent("ewhc/ch/2020/100")).Returns(100);
         var wMetadata = CreateWMetadata(mockJudgment.Object);
 
         wMetadata.ShortUriComponent.ShouldBe("ewhc/ch/2020/100");
@@ -241,6 +252,7 @@ public class TestWMetadata
     public void WorkExpressionAndManifestationUris_WithShortUriComponent_AreBuiltFromIt()
     {
         var mockJudgment = SetupMockJudgment(header: [LineWith(new WNeutralCitation("[2020] EWHC 100 (Ch)", null))]);
+        mockCitations.Setup(c => c.MakeUriComponent("[2020] EWHC 100 (Ch)")).Returns("ewhc/ch/2020/100");
         var wMetadata = CreateWMetadata(mockJudgment.Object);
 
         wMetadata.WorkThis.ShouldBe("https://caselaw.nationalarchives.gov.uk/id/ewhc/ch/2020/100");

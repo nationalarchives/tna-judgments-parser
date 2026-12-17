@@ -20,7 +20,7 @@ public interface IInputHelper
     string GetSourceFilename(ParserInputs inputs);
 }
 
-public partial class InputHelper(ILogger<InputHelper> logger) : IInputHelper
+public partial class InputHelper(ILogger<InputHelper> logger, ICitations citations) : IInputHelper
 {
     public Route GetRoute(ParserInputs inputs)
     {
@@ -109,7 +109,7 @@ public partial class InputHelper(ILogger<InputHelper> logger) : IInputHelper
             if (uri is null) { return; }
 
             logger.LogInformation("input URI is {}", uri);
-            if (Citations.IsValidUriComponent(uri)) // old style, uksc/2023/1
+            if (citations.IsValidUriComponent(uri)) // old style, uksc/2023/1
             {
                 var docPressSummary = inputs.DocumentType == "pressSummary";
                 var uriPressSummary = uri.Contains("press-summary");
@@ -181,7 +181,7 @@ public partial class InputHelper(ILogger<InputHelper> logger) : IInputHelper
         uri = Api.URI.ExtractShortURIComponent(uri);
         ValidateFclUri(uri);
 
-        cite = cite is null ? null : Citations.Normalize(cite);
+        cite = cite is null ? null : citations.Normalize(cite);
         if (cite is null && inputs.Metadata.Cite is not null)
         {
             throw new FormatException("input cite is not supported: " + inputs.Metadata.Cite);
@@ -193,7 +193,7 @@ public partial class InputHelper(ILogger<InputHelper> logger) : IInputHelper
         }
 
         if (uri is not null && cite is not null
-            && !uri.StartsWith(Citations.MakeUriComponent(cite))) // handles press-summary URIs
+            && !uri.StartsWith(citations.MakeUriComponent(cite))) // handles press-summary URIs
         {
             logger.LogWarning("cite and URI do not match");
         }

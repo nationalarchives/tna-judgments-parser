@@ -6,6 +6,7 @@ using System.Linq;
 
 using test.Mocks;
 
+using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.AkomaNtoso;
 
 using Xunit;
@@ -27,7 +28,7 @@ public class TestsPS
     {
         var docx = DocumentHelpers.ReadDocx($"test.ps.test{i}.docx");
         var expected = DocumentHelpers.ReadXml($"test.ps.test{i}.xml");
-        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System);
+        var parser = new Api.Parser(new MockLogger<Api.Parser>().Object, new Validator(), TimeProvider.System, new Citations());
 
         var actual = parser.Parse(new Api.Request { Content = docx }).Xml;
 
