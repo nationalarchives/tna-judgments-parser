@@ -8,6 +8,7 @@ using DocumentFormat.OpenXml.Wordprocessing;
 using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.NationalArchives.CaseLaw.Parse;
+using UK.Gov.NationalArchives.Enrichment;
 
 namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries;
 
@@ -26,7 +27,7 @@ internal interface IPressSummaryEnricher
     WLine EnrichJustices(WLine line);
 }
 
-internal class Enricher(ICitations citations) : IPressSummaryEnricher
+internal class Enricher(ICaseLawRef caseLawRef) : IPressSummaryEnricher
 {
     public WLine EnrichDocType(WLine line)
     {
@@ -198,21 +199,7 @@ internal class Enricher(ICitations citations) : IPressSummaryEnricher
             return line;
         }
 
-        var pattern = @"(\[\d{4}\] EWCA (Civ|Crim) \d+)\.? *$"; // NICA?
-        var constructor = (string text, RunProperties rProps) =>
-        {
-            var normalized = citations.Normalize(text);
-            var prefix = "https://caselaw.nationalarchives.gov.uk/";
-            var url = prefix + citations.MakeUriComponent(normalized);
-            return new WRef(text, rProps)
-            {
-                Href = url,
-                Canonical = normalized,
-                IsNeutral = true,
-                Type = RefType.Case
-            };
-        };
-        return EnrichFromEnd(line, pattern, constructor);
+        return caseLawRef.Enrich(line, @"(\[\d{4}\]\sEWCA\s(Civ|Crim)\s\d+)\.?\s*$");
     }
 
     public WLine EnrichJustices(WLine line)

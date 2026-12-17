@@ -1,3 +1,4 @@
+#nullable enable
 
 using System;
 using System.Collections.Generic;
@@ -6,31 +7,28 @@ using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.NationalArchives.Enrichment;
 
-namespace UK.Gov.NationalArchives.CaseLaw.UKSC
+namespace UK.Gov.NationalArchives.CaseLaw.UKSC;
+
+internal class OnAppealFromRefEnricher(ICaseLawRef caseLawRef) : Enricher
 {
+    private const string Pattern = @"On\sappeal\sfrom:\s(\[\d{4}\]\sEWCA\s(Civ|Crim)\s\d+)$";
 
-    class OnAppealFromRefEnricher : Enricher
+    private bool found;
+
+    protected override WLine Enrich(WLine line)
     {
-
-        private static readonly string Pattern = @"On appeal from: (\[\d{4}\] EWCA (Civ|Crim) \d+)$";
-
-        private bool found = false;
-
-        override protected WLine Enrich(WLine line)
+        if (found || !line.NormalizedContent.Contains("On appeal from:"))
         {
-            if (found)
-                return line;
-            if (!line.NormalizedContent.Contains("On appeal from:"))
-                return line;
-            var enriched = CaseLawRef.EnrichFromEnd(line, Pattern);
-            found = !ReferenceEquals(enriched, line);
-            return enriched;
+            return line;
         }
 
-        protected override IEnumerable<IInline> Enrich(IEnumerable<IInline> line)
-        {
-            throw new NotImplementedException();
-        }
+        var enriched = caseLawRef.Enrich(line, Pattern);
+        found = !ReferenceEquals(enriched, line);
+        return enriched;
     }
 
+    protected override IEnumerable<IInline> Enrich(IEnumerable<IInline> line)
+    {
+        throw new NotImplementedException();
+    }
 }
