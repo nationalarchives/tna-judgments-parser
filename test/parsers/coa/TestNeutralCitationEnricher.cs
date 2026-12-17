@@ -11,7 +11,7 @@ using Xunit;
 
 namespace test.parsers.coa;
 
-public class TestNeutralCitation : ParserTestBase
+public class TestNeutralCitationEnricher : ParserTestBase
 {
     private static readonly NeutralCitationEnricher Enricher = new();
 
