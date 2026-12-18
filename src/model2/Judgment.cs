@@ -17,7 +17,7 @@ internal class Judgment : IJudgment
 
         if (outsideMetadata is null)
         {
-            Metadata = new WMetadata(doc.MainDocumentPart, this);
+            Metadata = InternalMetadata;
         }
         else
         {
