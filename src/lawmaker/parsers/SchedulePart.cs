@@ -5,104 +5,102 @@ using System.Linq;
 using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 
-namespace UK.Gov.Legislation.Lawmaker
+namespace UK.Gov.Legislation.Lawmaker;
+
+
+public partial class LegislationParser
 {
 
-    public partial class LegislationParser
+    private HContainer ParseSchedulePart(WLine line)
     {
+        var save = i;
 
-        private HContainer ParseSchedulePart(WLine line)
+        if (!PeekSchedulePartHeading(line))
+            return null;
+
+        IFormattedText number = new WText(
+            line.NormalizedContent[..1].ToUpper() + line.NormalizedContent[1..].ToLower(),
+            line.Contents.Where(i => i is WText).Cast<WText>().Select(t => t.properties).FirstOrDefault()
+        );
+
+        if (IsEndOfQuotedStructure(line.NormalizedContent))
+            return new SchedulePartLeaf { Number = number };
+
+        IBlock line2 = Body[i + 1];
+        // Current line may be a WLine or WTable
+        if (line2 is not WLine && line2 is not WTable)
+            return null;
+
+        // Schedule parts may have no heading
+        ILine heading = null;
+        if (line2 is WLine)
+            if (!(!((WLine)line2).IsCenterAligned() || LanguageService.IsMatch(((WLine)line2).TextContent, ScheduleChapter.NumberPatterns)))
+                heading = (WLine)line2;
+        i += heading is null ? 1 : 2;
+
+        if (line2 is WLine && IsEndOfQuotedStructure(((WLine)line2).NormalizedContent))
+            return new SchedulePartLeaf { Number = number, Heading = heading };
+
+        var partBodyStartLine = (WLine)Body[i - 1];
+        List<IBlock> contents = ParseLeafContents(partBodyStartLine);
+        HContainer part;
+        if (contents.Count > 0)
+            part = new SchedulePartLeaf { Number = number, Heading = heading, Contents = contents };
+        else
         {
+            List<IDivision> children = ParseSchedulePartBranchChildren();
+            // A SchedulePartBranch must have at least 1 child.
+            if (children.Count == 0)
+            {
+                i = save;
+                return null;
+            }
+            part = new SchedulePartBranch { Number = number, Heading = heading, Children = children };
+        }
+
+        return part;
+    }
+
+    private bool PeekSchedulePartHeading(WLine line)
+    {
+        if (line is WOldNumberedParagraph)
+            return false;
+        if (!line.IsCenterAligned())
+            return false;
+        if (i > Body.Count - 2)
+            return false;
+        var numText = IgnoreQuotedStructureStart(line.NormalizedContent, quoteDepth);
+        if (!LanguageService.IsMatch(numText, SchedulePart.NumberPatterns))
+            return false;
+        return true;
+    }
+
+    /// <summary>
+    /// Parses and returns a list of child divisions belonging to the <c>SchedulePartBranch</c>.
+    /// </summary>
+    /// <returns>A list of child divisions belonging to the <c>SchedulePartBranch</c></returns>
+    internal List<IDivision> ParseSchedulePartBranchChildren()
+    {
+        List<IDivision> children = [];
+        while (i < Body.Count)
+        {
+            HContainer peek = PeekGroupingProvision();
+            if (peek != null && !SchedulePart.IsValidChild(peek))
+                break;
+
             var save = i;
-
-            if (!PeekSchedulePartHeading(line))
-                return null;
-
-            IFormattedText number = new WText(
-                line.NormalizedContent,
-                line.Contents.Where(i => i is WText).Cast<WText>().Select(t => t.properties).FirstOrDefault()
-            );
-
-            if (IsEndOfQuotedStructure(line.NormalizedContent))
-                return new SchedulePartLeaf { Number = number };
-
-            IBlock line2 = Body[i + 1];
-            // Current line may be a WLine or WTable
-            if (line2 is not WLine && line2 is not WTable)
-                return null;
-
-            // Schedule parts may have no heading
-            ILine heading = null;
-            if (line2 is WLine)
-                if (!(!((WLine) line2).IsCenterAligned() || LanguageService.IsMatch(((WLine) line2).TextContent, ScheduleChapter.NumberPatterns)))
-                    heading = (WLine) line2;
-            i += heading is null ? 1 : 2;
-
-            if (line2 is WLine && IsEndOfQuotedStructure(((WLine) line2).NormalizedContent))
-                return new SchedulePartLeaf { Number = number, Heading = heading };
-
-            WLine partBodyStartLine = (WLine) Body[i-1];
-            List<IBlock> contents = ParseLeafContents(partBodyStartLine);
-            HContainer part;
-            if (contents.Count > 0)
-                part = new SchedulePartLeaf { Number = number, Heading = heading, Contents = contents };
-            else
+            IDivision next = ParseNextBodyDivision();
+            if (!SchedulePart.IsValidChild(next))
             {
-                List<IDivision> children = ParseSchedulePartBranchChildren();
-                // A SchedulePartBranch must have at least 1 child.
-                if (children.Count == 0)
-                {
-                    i = save;
-                    return null;
-                }
-                part = new SchedulePartBranch { Number = number, Heading = heading, Children = children };
+                i = save;
+                break;
             }
+            children.Add(next);
 
-            return part;
+            if (IsEndOfQuotedStructure(next))
+                break;
         }
-
-        private bool PeekSchedulePartHeading(WLine line)
-        {
-            if (line is WOldNumberedParagraph np)
-                return false;
-            if (!line.IsCenterAligned())
-                return false;
-            if (i > Body.Count - 2)
-                return false;
-            string numText = IgnoreQuotedStructureStart(line.NormalizedContent, quoteDepth);
-            if (!LanguageService.IsMatch(numText, SchedulePart.NumberPatterns))
-                return false;
-            return true;
-        }
-
-        /// <summary>
-        /// Parses and returns a list of child divisions belonging to the <c>SchedulePartBranch</c>.
-        /// </summary>
-        /// <returns>A list of child divisions belonging to the <c>SchedulePartBranch</c></returns>
-        internal List<IDivision> ParseSchedulePartBranchChildren()
-        {
-            List<IDivision> children = [];
-            while (i < Body.Count)
-            {
-                HContainer peek = PeekGroupingProvision();
-                if (peek != null && !SchedulePart.IsValidChild(peek))
-                    break;
-
-                int save = i;
-                IDivision next = ParseNextBodyDivision();
-                if (!SchedulePart.IsValidChild(next))
-                {
-                    i = save;
-                    break;
-                }
-                children.Add(next);
-
-                if (IsEndOfQuotedStructure(next))
-                    break;
-            }
-            return children;
-        }
-
+        return children;
     }
 
 }

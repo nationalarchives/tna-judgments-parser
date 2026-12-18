@@ -4,10 +4,13 @@ using System.Collections.ObjectModel;
 using System.Linq;
 using System.Text.RegularExpressions;
 using System.Xml.Linq;
+
 using Microsoft.Extensions.Logging;
+
 using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.Legislation.Lawmaker.Date;
+
 using static UK.Gov.Legislation.Lawmaker.XmlNamespaces;
 
 namespace UK.Gov.Legislation.Lawmaker.Headers;
@@ -114,7 +117,7 @@ internal partial record Banner(WLine Line) : IBlock, IBuildable<XNode>
     public XNode Build(Document _) => new XElement(
         akn + "block",
         new XAttribute("name", "banner"),
-        new XText(Line.NormalizedContent)
+        new XText(Line.NormalizedContent.ToUpper())
     );
 
     public static Banner? Parse(IParser<IBlock> parser) =>
@@ -185,7 +188,7 @@ partial record Number(
         if (match == null)
         {
             // Not well-formed number, so just put the line to avoid losing information
-             return new(line);
+            return new(line);
         }
         return new(line,
             match.Groups["year"]?.Value,
@@ -205,8 +208,8 @@ partial record Number(
 
     private static readonly Dictionary<LanguageService.Lang, IEnumerable<Regex>> LanguagePatterns = new()
     {
-        [LanguageService.Lang.EN] = [ EnglishRegex() ],
-        [LanguageService.Lang.CY] = [ WelshRegex() ]
+        [LanguageService.Lang.EN] = [EnglishRegex()],
+        [LanguageService.Lang.CY] = [WelshRegex()]
     };
 }
 
