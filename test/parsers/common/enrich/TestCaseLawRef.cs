@@ -122,11 +122,13 @@ public class TestCaseLawRef : ParserTestBase
     }
 
     [Fact]
-    public void Enrich_NcnThatDoesNotNormalize_Throws()
+    public void Enrich_NcnThatDoesNotNormalize_ReturnsSameInlines()
     {
         mockCitations.Setup(c => c.Normalize("[2020] EWCA Civ 000")).Returns((string?)null);
         IInline[] input = [new WText("On appeal from: [2020] EWCA Civ 000", BoldStyling)];
 
-        Should.Throw<ArgumentNullException>(() => caseLawRef.Enrich(input, OnAppealFromPattern));
+        var result = caseLawRef.Enrich(input, OnAppealFromPattern);
+
+        result.ShouldBeSameAs(input);
     }
 }

@@ -10,7 +10,6 @@ using UK.Gov.Legislation.Judgments.Parse;
 
 namespace UK.Gov.NationalArchives.Enrichment;
 
-/// <summary>Links the neutral citation captured by a pattern's first group to its judgment</summary>
 internal interface ICaseLawRef
 {
     WLine Enrich(WLine raw, string pattern);
@@ -25,11 +24,9 @@ internal partial class CaseLawRef(ICitations citations) : ICaseLawRef
     [GeneratedRegex(@"^\[(?<year>\d{4})\]\sEWFC\s(?<number>\d+)(?<b>\s\(B\))?$")]
     private static partial Regex EwfcNcn();
 
-    private WRef MakeRef(IList<IInline> inlines)
+    private static WRef MakeRef(IList<IInline> inlines, string normalized)
     {
-        var ncn = IInline.ToString(inlines);
-        var normalized = citations.Normalize(ncn)!;
-        return new WRef(ncn, inlines.OfType<WText>().First().properties)
+        return new WRef(IInline.ToString(inlines), inlines.OfType<WText>().First().properties)
         {
             Href = $"https://caselaw.nationalarchives.gov.uk/{MakeUriComponent(normalized)}",
             Canonical = normalized,
@@ -45,7 +42,6 @@ internal partial class CaseLawRef(ICitations citations) : ICaseLawRef
         return ReferenceEquals(enriched, contents) ? raw : WLine.Make(raw, enriched);
     }
 
-    /// <remarks>A citation that isn't entirely in text runs, such as one in a hyperlink, is left unlinked</remarks>
     public IEnumerable<IInline> Enrich(IEnumerable<IInline> raw, string pattern)
     {
         var inlines = raw.ToArray();
@@ -62,7 +58,13 @@ internal partial class CaseLawRef(ICitations citations) : ICaseLawRef
             return raw;
         }
 
-        return EnrichFromBeginning.Enrich(inlines, group.Index, groupEnd, MakeRef);
+        var normalized = citations.Normalize(group.Value);
+        if (normalized is null)
+        {
+            return raw;
+        }
+
+        return EnrichFromBeginning.Enrich(inlines, group.Index, groupEnd, ncn => MakeRef(ncn, normalized));
     }
 
     private static bool IsAllText(IInline[] inlines, int start, int end)
