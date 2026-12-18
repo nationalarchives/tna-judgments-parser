@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -49,10 +50,10 @@ internal class NeutralCitationEnricher(ICaseLawRef caseLawRef) : NeutralCitation
     private bool TryEnrichWithReferenceToAnotherCase(IInline[] lineArray, out IEnumerable<IInline> enrichedLines)
     {
         enrichedLines = [];
-        if (lineArray is [WText firstText, ..] && firstText.Text.Contains("linked"))
+        if (lineArray is [WText firstText, ..] && firstText.Text.Contains("linked", StringComparison.OrdinalIgnoreCase))
         {
             // [2023] EWFC 194 & 195
-            enrichedLines = caseLawRef.Enrich(lineArray, @"(\[\d{4}\]\sEWFC\s\d+(\s\(B\))?)\.?$");
+            enrichedLines = caseLawRef.Enrich(lineArray, @"(\[\d{4}\]\s+EWFC\s+\d+(\s+\(B\))?)\.?$");
             return true;
         }
 

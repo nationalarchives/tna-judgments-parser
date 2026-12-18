@@ -45,7 +45,7 @@ internal partial class CaseLawRef(ICitations citations) : ICaseLawRef
     public IEnumerable<IInline> Enrich(IEnumerable<IInline> raw, string pattern)
     {
         var inlines = raw.ToArray();
-        var match = Regex.Match(IInline.ToString(inlines), pattern);
+        var match = Regex.Match(IInline.ToString(inlines), pattern, RegexOptions.IgnoreCase);
         if (!match.Success)
         {
             return raw;

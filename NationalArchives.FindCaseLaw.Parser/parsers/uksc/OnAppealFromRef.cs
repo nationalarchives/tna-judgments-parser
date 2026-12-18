@@ -11,13 +11,13 @@ namespace UK.Gov.NationalArchives.CaseLaw.UKSC;
 
 internal class OnAppealFromRefEnricher(ICaseLawRef caseLawRef) : Enricher
 {
-    private const string Pattern = @"On\sappeal\sfrom:\s(\[\d{4}\]\sEWCA\s(Civ|Crim)\s\d+)$";
+    private const string Pattern = @"On\s+appeal\s+from:\s+(\[\d{4}\]\s+EWCA\s+(Civ|Crim)\s+\d+)$";
 
     private bool found;
 
     protected override WLine Enrich(WLine line)
     {
-        if (found || !line.NormalizedContent.Contains("On appeal from:"))
+        if (found || !line.NormalizedContent.Contains("On appeal from:", StringComparison.OrdinalIgnoreCase))
         {
             return line;
         }

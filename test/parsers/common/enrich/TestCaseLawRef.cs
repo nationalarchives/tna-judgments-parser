@@ -19,8 +19,8 @@ namespace test.parsers.common.enrich;
 
 public class TestCaseLawRef : ParserTestBase
 {
-    private const string OnAppealFromPattern = @"On\sappeal\sfrom:\s(\[\d{4}\]\sEWCA\s(Civ|Crim)\s\d+)$";
-    private const string LinkedEwfcPattern = @"(\[\d{4}\]\sEWFC\s\d+(\s\(B\))?)\.?$";
+    private const string OnAppealFromPattern = @"On\s+appeal\s+from:\s+(\[\d{4}\]\s+EWCA\s+(Civ|Crim)\s+\d+)$";
+    private const string LinkedEwfcPattern = @"(\[\d{4}\]\s+EWFC\s+\d+(\s+\(B\))?)\.?$";
 
     private readonly Mock<ICitations> mockCitations = new();
     private readonly CaseLawRef caseLawRef;
@@ -57,6 +57,12 @@ public class TestCaseLawRef : ParserTestBase
     [InlineData("On appeal from:\u00A0[2020]\u00A0EWCA\u00A0Crim\u00A045", OnAppealFromPattern,
         "[2020]\u00A0EWCA\u00A0Crim\u00A045", "[2020] EWCA Crim 45", "https://caselaw.nationalarchives.gov.uk/ewca/crim/2020/45")]
     [InlineData("linked with [2023] EWFC 194 (B)", LinkedEwfcPattern, "[2023] EWFC 194 (B)",
+        "[2023] EWFC 194 (B)", "https://caselaw.nationalarchives.gov.uk/ewfc/b/2023/194")]
+    [InlineData("ON APPEAL FROM: [2020] ewca civ 123", OnAppealFromPattern, "[2020] ewca civ 123",
+        "[2020] EWCA Civ 123", "https://caselaw.nationalarchives.gov.uk/ewca/civ/2020/123")]
+    [InlineData("On  appeal from:  [2020]  EWCA  Civ  123", OnAppealFromPattern, "[2020]  EWCA  Civ  123",
+        "[2020] EWCA Civ 123", "https://caselaw.nationalarchives.gov.uk/ewca/civ/2020/123")]
+    [InlineData("linked with [2023] ewfc 194  (b)", LinkedEwfcPattern, "[2023] ewfc 194  (b)",
         "[2023] EWFC 194 (B)", "https://caselaw.nationalarchives.gov.uk/ewfc/b/2023/194")]
     public void Enrich_MatchingNcn_MakesCaseRefWithCanonicalCiteAndHref(string text, string pattern,
         string expectedText, string expectedCanonical, string expectedHref)

@@ -194,12 +194,12 @@ internal class Enricher(ICaseLawRef caseLawRef) : IPressSummaryEnricher
 
     public WLine EnrichOnAppealFrom(WLine line)
     {
-        if (!line.NormalizedContent.StartsWith("On appeal from"))
+        if (!line.NormalizedContent.StartsWith("On appeal from", StringComparison.OrdinalIgnoreCase))
         {
             return line;
         }
 
-        return caseLawRef.Enrich(line, @"(\[\d{4}\]\sEWCA\s(Civ|Crim)\s\d+)\.?\s*$");
+        return caseLawRef.Enrich(line, @"(\[\d{4}\]\s+EWCA\s+(Civ|Crim)\s+\d+)\.?\s*$");
     }
 
     public WLine EnrichJustices(WLine line)
