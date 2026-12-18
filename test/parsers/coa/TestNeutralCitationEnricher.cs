@@ -1,19 +1,29 @@
 #nullable enable
 
+using System.Collections.Generic;
 using System.Linq;
+
+using Moq;
 
 using Shouldly;
 
 using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
+using UK.Gov.NationalArchives.Enrichment;
 
 using Xunit;
 
 namespace test.parsers.coa;
 
-public class TestNeutralCitation : ParserTestBase
+public class TestNeutralCitationEnricher : ParserTestBase
 {
-    private static readonly NeutralCitationEnricher Enricher = new();
+    private readonly Mock<ICaseLawRef> mockCaseLawRef = new();
+    private readonly NeutralCitationEnricher neutralCitationEnricher;
+
+    public TestNeutralCitationEnricher()
+    {
+        neutralCitationEnricher = new NeutralCitationEnricher(mockCaseLawRef.Object);
+    }
 
     [Theory]
     [InlineData("Neutral Citation Number: [2022] EWCA Civ 733", "[2022] EWCA Civ 733")]
@@ -47,7 +57,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = StyledLine(text, BoldStyling);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(2);
@@ -71,7 +81,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = StyledLine(expectedCitation, ItalicStyling);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.ShouldHaveSingleItem().ShouldMatch<WNeutralCitation>(expectedCitation, ItalicStyling);
@@ -84,7 +94,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = TextLine(leadingWhitespace + "[2022] EWHC 307 (Admin)");
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(2);
@@ -101,46 +111,32 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = TextLine(text);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         result[0].ShouldBeSameAs(line);
     }
 
     [Fact]
-    public void Enrich_SingleRunMentioningLinkedJudgments_MarksUpTrailingCitationAsRefAndPreservesRunProperties()
-    {
-        var line = StyledLine("This judgment is linked to [2023] EWFC 194", BoldStyling);
-
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
-
-        var contents = result[0].Contents.ToArray();
-        contents.Length.ShouldBe(2);
-
-        contents[0].ShouldMatch<WText>("This judgment is linked to ", BoldStyling);
-
-        contents[1].ShouldMatch<WRef>("[2023] EWFC 194", BoldStyling)
-                   .IsNeutral.ShouldBe(true);
-    }
-
-    [Fact]
-    public void Enrich_FirstOfTwoRunsMentionsLinkedJudgments_MarksUpTrailingCitationAsRefAndPreservesEachRunsProperties()
+    public void Enrich_FirstRunMentionsLinkedJudgments_ReturnsLineWithInlinesLinkedByCaseLawRef()
     {
         IInline[] lineContents =
         [
             new WText("These linked appeals are ", BoldStyling),
             new WText("[2023] EWFC 169", ItalicStyling)
         ];
+        IInline[] linked =
+        [
+            lineContents[0],
+            new WRef("[2023] EWFC 169", ItalicStyling) { Href = "https://caselaw.nationalarchives.gov.uk/ewfc/2023/169" }
+        ];
+        mockCaseLawRef
+            .Setup(r => r.Enrich(It.Is<IEnumerable<IInline>>(i => i.SequenceEqual(lineContents)), It.IsAny<string>()))
+            .Returns(linked);
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
-        var contents = result[0].Contents.ToArray();
-        contents.Length.ShouldBe(2);
-
-        contents[0].ShouldBeSameAs(lineContents[0]);
-
-        contents[1].ShouldMatch<WRef>("[2023] EWFC 169", ItalicStyling)
-                   .IsNeutral.ShouldBe(true);
+        result[0].Contents.ShouldBe(linked);
     }
 
     [Fact]
@@ -153,7 +149,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(2);
@@ -170,7 +166,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = TextLine(label, "2018] EWCA Civ 1744");
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(2);
@@ -189,7 +185,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(3);
@@ -209,7 +205,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(3);
@@ -231,7 +227,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(2);
@@ -251,7 +247,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         result[0].Contents.ShouldHaveSingleItem().ShouldMatch<WNeutralCitation>("[2021] EWCA Civ 2776", BoldStyling);
     }
@@ -267,7 +263,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(3);
@@ -295,7 +291,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(4);
@@ -317,7 +313,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(4);
@@ -343,7 +339,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(4);
@@ -365,7 +361,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(2);
@@ -379,7 +375,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = TextLine();
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         result[0].ShouldBeSameAs(line);
     }
@@ -389,7 +385,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = TextLine("Note: the draft judgment is only to be used to check [2022] EWCA Civ 733");
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         result[0].ShouldBeSameAs(line);
     }
@@ -402,7 +398,7 @@ public class TestNeutralCitation : ParserTestBase
                               .Concat([TextLine("Neutral Citation Number: [2022] EWCA Civ 733")])
                               .ToArray();
 
-        var result = Enricher.Enrich(input).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich(input).Cast<WLine>().ToArray();
 
         result.ShouldBe(input);
     }
@@ -412,7 +408,7 @@ public class TestNeutralCitation : ParserTestBase
     {
         var line = StyledLine("Neutral Citation Number: [2022] EWCA Civ 733 (unreported)", BoldStyling);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(3);
@@ -434,7 +430,7 @@ public class TestNeutralCitation : ParserTestBase
         ];
         var line = new WLine(LineTemplate, lineContents);
 
-        var result = Enricher.Enrich([line]).Cast<WLine>().ToArray();
+        var result = neutralCitationEnricher.Enrich([line]).Cast<WLine>().ToArray();
 
         var contents = result[0].Contents.ToArray();
         contents.Length.ShouldBe(3);

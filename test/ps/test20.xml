@@ -21,7 +21,7 @@
         <FRBRManifestation>
           <FRBRthis value="https://caselaw.nationalarchives.gov.uk/uksc/2012/36/press-summary/1/data.xml" />
           <FRBRuri value="https://caselaw.nationalarchives.gov.uk/uksc/2012/36/press-summary/1/data.xml" />
-          <FRBRdate date="2024-02-23T17:50:47" name="transform" />
+          <FRBRdate date="2026-12-18T10:35:47" name="transform" />
           <FRBRauthor href="#tna" />
           <FRBRformat value="application/xml" />
         </FRBRManifestation>
@@ -29,13 +29,17 @@
       <references source="#tna">
         <TLCOrganization eId="tna" href="https://www.nationalarchives.gov.uk" showAs="The National Archives" />
         <TLCOrganization eId="uksc" href="https://www.supremecourt.uk/" showAs="The Supreme Court" />
+        <TLCPerson eId="judge-lady-hale" href="/judge-lady-hale" showAs="Lady Hale" />
+        <TLCPerson eId="judge-lord-mance" href="/judge-lord-mance" showAs="Lord Mance" />
+        <TLCPerson eId="judge-lord-dyson" href="/judge-lord-dyson" showAs="Lord Dyson" />
+        <TLCPerson eId="judge-lord-carnwath" href="/judge-lord-carnwath" showAs="Lord Carnwath" />
       </references>
       <proprietary source="#tna">
         <uk:court>UKSC</uk:court>
         <uk:year>2012</uk:year>
         <uk:summaryOf>https://caselaw.nationalarchives.gov.uk/id/uksc/2012/36</uk:summaryOf>
         <uk:summaryOfCite>[2012] UKSC 36</uk:summaryOfCite>
-        <uk:parser>0.22.2</uk:parser>
+        <uk:parser>1.24.0</uk:parser>
         <uk:hash>761130256b940382a3425a462554a63ce1821d6f2543f4bbf5d4a303ce9ac6f1</uk:hash>
       </proprietary>
       <presentation source="#">
@@ -74,14 +78,10 @@
       <p style="text-align:center"><docType style="font-weight:bold;font-size:14pt">PRESS SUMMARY</docType></p>
       <p style="text-align:justify"><docTitle style="font-weight:bold;font-family:Garamond-Bold;font-size:14pt">T (Children)</docTitle></p>
       <p style="text-align:justify"><neutralCitation style="font-weight:bold;font-size:14pt">[2012] UKSC 36</neutralCitation></p>
-      <p style="text-align:justify"><span style="font-weight:bold;font-size:14pt">ON APPEAL FROM: </span><span style="font-size:14pt">[2010] EWCA Civ 1585</span></p>
+      <p style="text-align:justify"><span style="font-weight:bold;font-size:14pt">ON APPEAL FROM: </span><ref style="font-size:14pt" href="https://caselaw.nationalarchives.gov.uk/ewca/civ/2010/1585" uk:origin="parser" uk:canonical="[2010] EWCA Civ 1585" uk:type="case" uk:isNeutral="true">[2010] EWCA Civ 1585</ref></p>
+      <p class="Default" style="text-align:justify"><span style="font-weight:bold;font-size:13pt">JUSTICES:</span><span style="font-size:13pt"> Lord Phillips (President)</span><span style="font-size:13pt">, </span><judge refersTo="#judge-lady-hale" style="font-size:13pt">Lady Hale</judge><span style="font-size:13pt">, </span><judge refersTo="#judge-lord-mance" style="font-size:13pt">Lord Mance</judge><span style="font-size:13pt">, </span><judge refersTo="#judge-lord-dyson" style="font-size:13pt">Lord Dyson</judge><span style="font-size:13pt">, </span><judge refersTo="#judge-lord-carnwath" style="font-size:13pt">Lord Carnwath</judge></p>
     </preface>
     <mainBody>
-      <level>
-        <content>
-          <p class="Default" style="text-align:justify"><span style="font-weight:bold;font-size:13pt">JUSTICES:</span><span style="font-size:13pt"> Lord Phillips (President), Lady Hale, Lord Mance, Lord Dyson, Lord Carnwath</span></p>
-        </content>
-      </level>
       <level>
         <content>
           <p class="Heading1">BACKGROUND TO THE APPEAL</p>

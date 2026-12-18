@@ -6,6 +6,7 @@ using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.NationalArchives.CaseLaw.Parse;
 using UK.Gov.NationalArchives.CaseLaw.Parsers;
+using UK.Gov.NationalArchives.Enrichment;
 
 namespace UK.Gov.NationalArchives.CaseLaw.PressSummaries;
 
@@ -25,7 +26,7 @@ internal class Header
     {
         All = blocks;
         lineDateEnricher = new LineDateEnricher();
-        enricher = new Enricher(new Citations());
+        enricher = new Enricher(new CaseLawRef(new Citations()));
     }
 
     private enum State
