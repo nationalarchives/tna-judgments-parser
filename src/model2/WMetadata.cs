@@ -82,10 +82,31 @@ internal class WMetadata : IMetadata
 
     public virtual IEnumerable<IDocJurisdiction> Jurisdictions => Util.Descendants<IDocJurisdiction>(judgment.Header);
 
-    public virtual int? Year => ShortUriComponent is null ? null : citations.YearFromUriComponent(ShortUriComponent);
+    public virtual int? Year
+    {
+        get
+        {
+            if (field is null && Cite is not null)
+            {
+                field = citations.YearFromNcn(Cite);
+            }
 
-    public virtual int? Number =>
-        ShortUriComponent is null ? null : citations.NumberFromUriComponent(ShortUriComponent);
+            return field;
+        }
+    }
+
+    public virtual int? Number
+    {
+        get
+        {
+            if (field is null && Cite is not null)
+            {
+                field = citations.NumberFromNcn(Cite);
+            }
+
+            return field;
+        }
+    }
 
     public virtual string? Cite
     {
