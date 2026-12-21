@@ -1,6 +1,4 @@
-
 using System.Collections.Generic;
-using System.IO;
 using System.Reflection;
 using System.Xml;
 using System.Xml.Schema;
@@ -14,28 +12,34 @@ public interface IValidator
 
 public class Validator : IValidator
 {
+    private readonly XmlSchemaSet Schemas = new();
 
-    private XmlSchemaSet Schemas = new XmlSchemaSet();
-
-    public Validator() {
+    public Validator()
+    {
         var assembly = Assembly.GetExecutingAssembly();
-        using (Stream stream = assembly.GetManifestResourceStream("akn.akomantoso30.xsd")) {
-            using (XmlReader reader = XmlReader.Create(stream)) {
+        using (var stream = assembly.GetManifestResourceStream("akn.akomantoso30.xsd"))
+        {
+            using (var reader = XmlReader.Create(stream))
+            {
                 Schemas.Add(Builder.ns, reader);
             }
         }
-        using (Stream stream = assembly.GetManifestResourceStream("akn.xml.xsd")) {
-            using (XmlReader reader = XmlReader.Create(stream)) {
+
+        using (var stream = assembly.GetManifestResourceStream("akn.xml.xsd"))
+        {
+            using (var reader = XmlReader.Create(stream))
+            {
                 Schemas.Add("http://www.w3.org/XML/1998/namespace", reader);
             }
         }
     }
 
-    public List<ValidationEventArgs> Validate(XmlDocument akn) {
-        XmlDocument copy = (XmlDocument) akn.CloneNode(true);
+    public List<ValidationEventArgs> Validate(XmlDocument akn)
+    {
+        var copy = (XmlDocument)akn.CloneNode(true);
         copy.Schemas = Schemas;
-        List<ValidationEventArgs> errors = new List<ValidationEventArgs>();
-        copy.Validate((sender, e) => errors.Add(e));    // modifies the DOM
+        var errors = new List<ValidationEventArgs>();
+        copy.Validate((sender, e) => errors.Add(e)); // modifies the DOM
         return errors;
     }
 }
