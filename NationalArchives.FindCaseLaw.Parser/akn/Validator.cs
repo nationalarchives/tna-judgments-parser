@@ -1,5 +1,4 @@
 using System.Collections.Generic;
-using System.Reflection;
 using System.Xml;
 using System.Xml.Schema;
 
@@ -16,7 +15,8 @@ public class Validator : IValidator
 
     public Validator()
     {
-        var assembly = Assembly.GetExecutingAssembly();
+        // The schemas are embedded in the judgments assembly, which shares them with the legislation validator
+        var assembly = typeof(Builder).Assembly;
         using (var stream = assembly.GetManifestResourceStream("akn.akomantoso30.xsd"))
         {
             using (var reader = XmlReader.Create(stream))
