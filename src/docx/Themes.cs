@@ -1,40 +1,42 @@
+#nullable enable
 
 using System;
 using System.Linq;
 
-using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 
-namespace UK.Gov.Legislation.Judgments.DOCX {
+namespace UK.Gov.Legislation.Judgments.DOCX;
 
-static class Themes {
+internal static class Themes
+{
+    internal static string? GetFontName(MainDocumentPart main, ThemeFontValues theme)
+    {
+        var fontScheme = main.ThemePart?.Theme?.ThemeElements?.FontScheme;
 
-    internal static StringValue GetFont(MainDocumentPart main, ThemeFontValues theme) {
-        if (theme == ThemeFontValues.MinorHighAnsi)
-            return main.ThemePart?.Theme?.ThemeElements?.FontScheme?.MinorFont?.LatinFont.Typeface;
+        if (theme == ThemeFontValues.MinorAscii || theme == ThemeFontValues.MinorHighAnsi)
+            return LatinTypeface(fontScheme?.MinorFont);
+        if (theme == ThemeFontValues.MajorAscii || theme == ThemeFontValues.MajorHighAnsi)
+            return LatinTypeface(fontScheme?.MajorFont);
+
+        if (theme == ThemeFontValues.MinorEastAsia)
+            return EastAsianTypeface(fontScheme?.MinorFont);
+        if (theme == ThemeFontValues.MajorEastAsia)
+            return EastAsianTypeface(fontScheme?.MajorFont);
+
         if (theme == ThemeFontValues.MinorBidi)
-            return main.ThemePart?.Theme?.ThemeElements?.FontScheme?.MinorFont?.ChildElements
-                .OfType<SupplementalFont>().Where(font => font.Script == "Arab").First().Typeface;
-        if (theme == ThemeFontValues.MajorHighAnsi) // EWHC/Comm/2015/1308
-            return main.ThemePart?.Theme?.ThemeElements?.FontScheme?.MajorFont?.LatinFont.Typeface;
-        if (theme == ThemeFontValues.MajorBidi)    // EWHC/Admin/2018/2941
-            return main.ThemePart?.Theme?.ThemeElements?.FontScheme?.MajorFont?.ChildElements
-                .OfType<SupplementalFont>().Where(font => font.Script == "Arab").First().Typeface;
-        // if (theme == ThemeFontValues.MinorEastAsia) {
-        //     Console.Write("MinorEastAsia font = ");
-        //     Console.WriteLine(main.ThemePart?.Theme?.ThemeElements?.FontScheme?.MinorFont?.EastAsianFont.Typeface);
-        // }
-        if (theme == ThemeFontValues.MinorEastAsia) // EWCA/Civ/2016/303
-            return main.ThemePart?.Theme?.ThemeElements?.FontScheme?.MinorFont?.EastAsianFont.Typeface;
-        throw new Exception();
+            return ArabicTypeface(fontScheme?.MinorFont);
+        if (theme == ThemeFontValues.MajorBidi)
+            return ArabicTypeface(fontScheme?.MajorFont);
+
+        throw new ArgumentOutOfRangeException(nameof(theme), theme, "Unrecognised theme font");
     }
 
-    internal static string GetFontName(MainDocumentPart main, ThemeFontValues theme) {
-        return GetFont(main, theme)?.Value;
-    }
+    private static string? LatinTypeface(FontCollectionType? fonts) => fonts?.LatinFont?.Typeface?.Value;
 
-}
+    private static string? EastAsianTypeface(FontCollectionType? fonts) => fonts?.EastAsianFont?.Typeface?.Value;
 
+    private static string? ArabicTypeface(FontCollectionType? fonts) =>
+        fonts?.Elements<SupplementalFont>().FirstOrDefault(font => font.Script == "Arab")?.Typeface?.Value;
 }
