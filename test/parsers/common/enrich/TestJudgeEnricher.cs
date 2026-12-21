@@ -16,6 +16,9 @@ public class TestJudgeEnricher : ParserTestBase
 {
     private static readonly JudgeEnricher Enricher = new();
 
+    public static readonly TheoryData<string> AndConnectors =
+        ["and", "And", "AND", "&", "-and-", "- and -", "   and   "];
+
     [Theory]
     [InlineData("LORD JUSTICE ALPHA")]
     [InlineData("LADY JUSTICE BRAVO")]
@@ -794,10 +797,7 @@ public class TestJudgeEnricher : ParserTestBase
     }
 
     [Theory]
-    [InlineData("&")]
-    [InlineData(" & ")]
-    [InlineData("and")]
-    [InlineData("AND")]
+    [MemberData(nameof(AndConnectors))]
     public void Enrich_ConnectorOnItsOwnLineBetweenJudges_MarksUpBothJudges(string connector)
     {
         IBlock[] blocks =
@@ -822,15 +822,33 @@ public class TestJudgeEnricher : ParserTestBase
     }
 
     [Theory]
-    [InlineData(" and ")]
-    [InlineData(" And ")]
-    [InlineData(" & ")]
+    [MemberData(nameof(AndConnectors))]
+    public void Enrich_JudgesSeparatedByAndConnector_MarksUpEachJudge(string connector)
+    {
+        IBlock[] blocks =
+        [
+            StyledLine("Before :", BoldStyling),
+            StyledLine($"LORD JUSTICE KILO {connector} LADY JUSTICE LIMA", BoldStyling),
+            StyledLine("Between", BoldStyling)
+        ];
+
+        var result = Enricher.Enrich(blocks).ToArray();
+        var contents = result[1].ShouldBeOfType<WLine>().Contents.ToArray();
+
+        result.Length.ShouldBe(3);
+        result[0].ShouldBeSameAs(blocks[0]);
+        contents.Length.ShouldBe(3);
+        contents[0].ShouldMatch<WJudge>("LORD JUSTICE KILO", BoldStyling);
+        contents[1].ShouldMatch<WText>($" {connector} ", BoldStyling);
+        contents[2].ShouldMatch<WJudge>("LADY JUSTICE LIMA", BoldStyling);
+        result[2].ShouldBeSameAs(blocks[2]);
+    }
+
+    [Theory]
     [InlineData(", ")]
     [InlineData(", and ")]
     [InlineData(", & ")]
-    [InlineData(" -and- ")]
-    [InlineData(" - and - ")]
-    public void Enrich_JudgesSeparatedByConnector_MarksUpEachJudge(string connector)
+    public void Enrich_JudgesSeparatedByCommaConnector_MarksUpEachJudge(string connector)
     {
         IBlock[] blocks =
         [
@@ -877,15 +895,13 @@ public class TestJudgeEnricher : ParserTestBase
     }
 
     [Theory]
-    [InlineData(" and ")]
-    [InlineData(" -and- ")]
-    [InlineData(" - and - ")]
+    [MemberData(nameof(AndConnectors))]
     public void Enrich_SeveralJudgesWithRoleOnOneLine_MarksUpEachJudgeWithItsRole(string connector)
     {
         IBlock[] blocks =
         [
             StyledLine("Before :", BoldStyling),
-            StyledLine($"Lord Papa, President{connector}Lord Quebec", BoldStyling),
+            StyledLine($"Lord Papa, President {connector} Lord Quebec", BoldStyling),
             StyledLine("Between", BoldStyling)
         ];
 
@@ -896,7 +912,7 @@ public class TestJudgeEnricher : ParserTestBase
         result[0].ShouldBeSameAs(blocks[0]);
         contents.Length.ShouldBe(3);
         contents[0].ShouldMatch<WJudge>("Lord Papa, President", BoldStyling);
-        contents[1].ShouldMatch<WText>(connector, BoldStyling);
+        contents[1].ShouldMatch<WText>($" {connector} ", BoldStyling);
         contents[2].ShouldMatch<WJudge>("Lord Quebec", BoldStyling);
         result[2].ShouldBeSameAs(blocks[2]);
     }

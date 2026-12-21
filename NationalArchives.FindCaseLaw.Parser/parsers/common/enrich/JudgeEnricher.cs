@@ -19,7 +19,7 @@ internal sealed partial class JudgeEnricher : Enricher
     private const string HonourPostnominals = $@"(?:,?\s+{HonourPostnominal})*";
 
     private const string Bracketed = @"\([^)]*\)";
-    private const string NotStartingWithSpaceOrConnector = @"(?!\s|and(?!\p{L})|&)";
+    private const string NotStartingWithSpaceOrConnector = @"(?!\s|-?\s*and(?!\p{L})|&)";
     private const string NotAConnectorLabelOrDigit = $@"(?!{Connector})[^:\d(]";
     private const string NameText = $"{NotStartingWithSpaceOrConnector}(?:{Bracketed}|{NotAConnectorLabelOrDigit})+?";
     private const string Name = $@"(?:(?<{TitleMatchGroup}>{JudicialTitle})\s+)?{NameText}";
