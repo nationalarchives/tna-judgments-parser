@@ -1,23 +1,12 @@
-
 using System.Collections.Generic;
 
 using UK.Gov.NationalArchives.CaseLaw.Model;
 
 namespace UK.Gov.Legislation.Judgments;
 
-interface IExternalAttachment {
-
-    string Type { get; }
-
-    string Link { get; }
-
-}
-
-interface IOutsideMetadata {
-
+internal interface IOutsideMetadata
+{
     string ShortUriComponent { get; }
-
-    bool UriTrumps { get; }
 
     Court? Court { get; }
 
@@ -33,17 +22,13 @@ interface IOutsideMetadata {
 
     string Name { get; }
 
-    bool NameTrumps { get; }
-
     IEnumerable<IExternalAttachment> Attachments { get; }
-
-    /* */
 
     string SourceFormat { get; }
 
     List<string> CaseNumbers { get; }
 
-    List<UK.Gov.NationalArchives.CaseLaw.Model.Party> Parties { get; }
+    List<NationalArchives.CaseLaw.Model.Party> Parties { get; }
 
     List<ICategory> Categories { get; }
 

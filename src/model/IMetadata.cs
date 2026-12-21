@@ -1,18 +1,9 @@
-
 using System.Collections.Generic;
 
-namespace UK.Gov.Legislation.Judgments {
+namespace UK.Gov.Legislation.Judgments;
 
-interface INamedDate {
-
-    string Date { get; }
-
-    string Name { get; }
-
-}
-
-interface IMetadata {
-
+internal interface IMetadata
+{
     Court? Court { get; }
 
     IEnumerable<IDocJurisdiction> Jurisdictions { get; }
@@ -43,7 +34,4 @@ interface IMetadata {
     Dictionary<string, Dictionary<string, string>> CSSStyles();
 
     IEnumerable<IExternalAttachment> ExternalAttachments { get; }
-
-}
-
 }
