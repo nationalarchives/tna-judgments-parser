@@ -19,6 +19,4 @@ public class Meta
     public string Name { get; set; }
 
     public Extensions Extensions { get; set; }
-
-    public IEnumerable<ExternalAttachment> Attachments { get; set; }
 }

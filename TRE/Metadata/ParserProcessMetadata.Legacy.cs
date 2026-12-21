@@ -18,7 +18,4 @@ public partial record ParserProcessMetadata
 
     [JsonPropertyName("extensions")]
     public required UK.Gov.NationalArchives.Judgments.Api.Extensions Extensions { get; init; }
-
-    [JsonPropertyName("attachments")]
-    public required IEnumerable<UK.Gov.NationalArchives.Judgments.Api.ExternalAttachment> Attachments { get; init; }
 }

@@ -291,17 +291,6 @@ internal class Metadata
                 proprietary.AppendChild(parser);
                 parser.AppendChild(doc.CreateTextNode(GetParserVersion()));
             }
-
-            if (judgment.Metadata.ExternalAttachments is not null)
-            {
-                foreach (var tuple in judgment.Metadata.ExternalAttachments.Select((attachment, i) => new { i, attachment }))
-                {
-                    var hasAttachment = Append(doc, references, "hasAttachment");
-                    var href = tuple.attachment.Link ?? "/" + metadata.ShortUriComponent + "/attachment/" + (tuple.i + 1) + ".pdf";
-                    hasAttachment.SetAttribute("href", href);
-                    hasAttachment.SetAttribute("showAs", tuple.attachment.Type);
-                }
-            }
         }
 
         var styles = metadata.CSSStyles();

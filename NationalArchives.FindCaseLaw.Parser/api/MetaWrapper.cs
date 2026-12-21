@@ -31,8 +31,6 @@ internal record MetaWrapper : IOutsideMetadata
 
     public required bool NameTrumps { get; init; }
 
-    public required IEnumerable<IExternalAttachment>? Attachments { get; init; }
-
     public required string? SourceFormat { get; init; }
 
     public required List<string> CaseNumbers { get; init; }

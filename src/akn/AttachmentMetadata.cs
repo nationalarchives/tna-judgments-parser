@@ -57,6 +57,4 @@ internal class AttachmentMetadata : IMetadata
     {
         return Styles;
     }
-
-    public IEnumerable<IExternalAttachment> ExternalAttachments => Enumerable.Empty<IExternalAttachment>();
 }

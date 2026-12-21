@@ -32,6 +32,4 @@ internal interface IMetadata
     IEnumerable<string> CaseNos();
 
     Dictionary<string, Dictionary<string, string>> CSSStyles();
-
-    IEnumerable<IExternalAttachment> ExternalAttachments { get; }
 }

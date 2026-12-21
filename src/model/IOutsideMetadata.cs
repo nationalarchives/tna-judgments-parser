@@ -22,8 +22,6 @@ internal interface IOutsideMetadata
 
     string Name { get; }
 
-    IEnumerable<IExternalAttachment> Attachments { get; }
-
     string SourceFormat { get; }
 
     List<string> CaseNumbers { get; }

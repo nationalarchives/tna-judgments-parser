@@ -20,6 +20,4 @@ public class Meta
     public string UKCourt { get; init; }
 
     public string UKCite { get; init; }
-
-    public IEnumerable<ExternalRef> ExternalAttachments { get; init; }
 }
