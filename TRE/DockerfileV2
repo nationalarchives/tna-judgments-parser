@@ -1,4 +1,4 @@
-FROM public.ecr.aws/lambda/dotnet:10@sha256:3fbe3eb76b0fb1a9b0e277531a41ac7672b7904074a201b35a4961d9ae7f4b75 AS base
+FROM public.ecr.aws/lambda/dotnet:10@sha256:9b82f773449317c6d02ebc29e898a126b205c6de18f87540b9f8c051354b3b33 AS base
 WORKDIR /var/task
 
 FROM mcr.microsoft.com/dotnet/sdk:10.0@sha256:75e4e163eab3277548a21815b44d3ac4aef3ecfd86150ab7543ba9074555dc2e AS build-env
