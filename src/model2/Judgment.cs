@@ -17,7 +17,7 @@ internal class Judgment : IJudgment
 
         if (outsideMetadata is null)
         {
-            Metadata = new WMetadata(doc.MainDocumentPart, this);
+            Metadata = InternalMetadata;
         }
         else
         {
@@ -60,18 +60,4 @@ internal class Judgment : IJudgment
     {
         doc.Dispose();
     }
-}
-
-internal class Decision : IDecision
-{
-    public ILine Author { get; internal set; }
-
-    public IEnumerable<IDivision> Contents { get; internal set; }
-}
-
-internal class Annex : IAnnex
-{
-    public ILine Number { get; internal set; }
-
-    public IEnumerable<IBlock> Contents { get; internal set; }
 }
