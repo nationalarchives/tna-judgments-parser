@@ -149,8 +149,7 @@ public class Worker(
             Cite = parserResponse.Meta.Cite,
             Date = parserResponse.Meta.Date,
             Name = parserResponse.Meta.Name,
-            Extensions = parserResponse.Meta.Extensions,
-            Attachments = parserResponse.Meta.Attachments ?? []
+            Extensions = parserResponse.Meta.Extensions
         };
     }
 

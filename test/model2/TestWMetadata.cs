@@ -43,7 +43,7 @@ public class TestWMetadata
         var emptyWordDoc = WordprocessingDocument.Create(new MemoryStream(), WordprocessingDocumentType.Document);
         emptyWordDoc.AddMainDocumentPart();
 
-        return new WMetadata(emptyWordDoc.MainDocumentPart!, judgment, [], courtExtractor, mockCitations.Object);
+        return new WMetadata(emptyWordDoc.MainDocumentPart!, judgment, courtExtractor, mockCitations.Object);
     }
 
     private static Mock<IJudgment> SetupMockJudgment(IEnumerable<IAnnex>? annexes = null,
@@ -333,14 +333,5 @@ public class TestWMetadata
         jurisdiction.ShortName.ShouldBe("EW");
         jurisdiction.LongName.ShouldBe("England and Wales");
         jurisdiction.Id.ShouldBe("jurisdiction-ew");
-    }
-
-    [Fact]
-    public void ExternalAttachments_NoAttachmentsProvided_IsEmpty()
-    {
-        var mockJudgment = SetupMockJudgment();
-        var wMetadata = CreateWMetadata(mockJudgment.Object);
-
-        wMetadata.ExternalAttachments.ShouldBeEmpty();
     }
 }
