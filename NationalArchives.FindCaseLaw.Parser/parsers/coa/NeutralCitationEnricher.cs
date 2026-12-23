@@ -1,5 +1,6 @@
 #nullable enable
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -7,8 +8,10 @@ using UK.Gov.NationalArchives.Enrichment;
 
 namespace UK.Gov.Legislation.Judgments.Parse;
 
-internal class NeutralCitationEnricher() : NeutralCitationEnricherBase(@"^\s*", CitationShapes)
+internal class NeutralCitationEnricher(ICaseLawRef caseLawRef) : NeutralCitationEnricherBase(@"^\s*", CitationShapes)
 {
+    internal NeutralCitationEnricher() : this(new CaseLawRef(new Citations())) { }
+
     private static readonly string[] CitationShapes =
     [
         $@"{Year}\s*EWCA\s*\(?\s*(?:Civ|Crim)\s*\)?\s*{CaseNumber}",
@@ -44,14 +47,13 @@ internal class NeutralCitationEnricher() : NeutralCitationEnricherBase(@"^\s*", 
         return base.Enrich(line);
     }
 
-    private static bool TryEnrichWithReferenceToAnotherCase(IInline[] lineArray, out IEnumerable<IInline>
-        enrichedLines)
+    private bool TryEnrichWithReferenceToAnotherCase(IInline[] lineArray, out IEnumerable<IInline> enrichedLines)
     {
         enrichedLines = [];
-        if (lineArray is [WText firstText, ..] && firstText.Text.Contains("linked"))
+        if (lineArray is [WText firstText, ..] && firstText.Text.Contains("linked", StringComparison.OrdinalIgnoreCase))
         {
             // [2023] EWFC 194 & 195
-            enrichedLines = CaseLawRef.EnrichFromEnd(lineArray, @"(\[\d{4}\] EWFC \d+( \(B\))?)\.?$");
+            enrichedLines = caseLawRef.Enrich(lineArray, @"(\[\d{4}\]\s+EWFC\s+\d+(\s+\(B\))?)\.?$");
             return true;
         }
 

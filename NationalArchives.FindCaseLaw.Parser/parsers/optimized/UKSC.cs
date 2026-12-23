@@ -10,6 +10,7 @@ using UK.Gov.Legislation.Judgments;
 using UK.Gov.Legislation.Judgments.Parse;
 using UK.Gov.Legislation.Judgments.Parse.UKSC;
 using UK.Gov.NationalArchives.CaseLaw.UKSC;
+using UK.Gov.NationalArchives.Enrichment;
 
 using AttachmentPair =
     System.Tuple<DocumentFormat.OpenXml.Packaging.WordprocessingDocument, UK.Gov.Legislation.Judgments.AttachmentType>;
@@ -62,17 +63,17 @@ internal class OptimizedUKSCParser : OptimizedParser
         return null;
     }
 
-    private readonly List<Enricher> headerEnrichers = new()
-    {
+    private readonly List<Enricher> headerEnrichers =
+    [
         new RestrictionsEnricher(),
         new CrestSplitter(),
         new CiteEnricher(),
-        new OnAppealFromRefEnricher(),
+        new OnAppealFromRefEnricher(new CaseLawRef(new Citations())),
         new DateEnricher(),
         new PartyEnricher(),
         new LocationEnricher(),
         new JudgeEnricher()
-    };
+    ];
 
     protected override IEnumerable<IBlock> EnrichHeader(IEnumerable<IBlock> header)
     {
