@@ -224,15 +224,23 @@ public class TestWMetadata
     }
 
     [Fact]
-    public void ShortUriComponentYearAndNumber_NeutralCitationInHeader_AreDerivedFromCite()
+    public void ShortUriComponent_NeutralCitationInHeader_IsMadeFromCite()
     {
         var mockJudgment = SetupMockJudgment(header: [LineWith(new WNeutralCitation("[2020] EWHC 100 (Ch)", null))]);
         mockCitations.Setup(c => c.MakeUriComponent("[2020] EWHC 100 (Ch)")).Returns("ewhc/ch/2020/100");
-        mockCitations.Setup(c => c.YearFromUriComponent("ewhc/ch/2020/100")).Returns(2020);
-        mockCitations.Setup(c => c.NumberFromUriComponent("ewhc/ch/2020/100")).Returns(100);
         var wMetadata = CreateWMetadata(mockJudgment.Object);
 
         wMetadata.ShortUriComponent.ShouldBe("ewhc/ch/2020/100");
+    }
+
+    [Fact]
+    public void YearAndNumber_NeutralCitationInHeader_AreReadFromCite()
+    {
+        var mockJudgment = SetupMockJudgment(header: [LineWith(new WNeutralCitation("[2020] EWHC 100 (Ch)", null))]);
+        mockCitations.Setup(c => c.YearFromNcn("[2020] EWHC 100 (Ch)")).Returns(2020);
+        mockCitations.Setup(c => c.NumberFromNcn("[2020] EWHC 100 (Ch)")).Returns(100);
+        var wMetadata = CreateWMetadata(mockJudgment.Object);
+
         wMetadata.Year.ShouldBe(2020);
         wMetadata.Number.ShouldBe(100);
     }
