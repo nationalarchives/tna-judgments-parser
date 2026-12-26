@@ -314,7 +314,7 @@ public class TestWorker
         var uploadedJson = GetUploadedJsonString();
 
         uploadedJson.ShouldBe(
-            """{"documentType":"judgment","parser_run_id":"00000000-0000-0000-0000-000000000000","error-messages":[],"metadata_fields":[],"primary_source":{"filename":"input.docx","mimetype":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","route":"tdr","sha256":"039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81","route_datetime":"2024-06-01T10:30:00Z"},"xml_contains_document_text":true,"uri":"ewca/civ/2024/1","court":"EWCA-Civil","cite":"[2024] EWCA Civ 1","date":"2024-05-01","name":"Alpha v Bravo","extensions":null,"attachments":[]}""");
+            """{"documentType":"judgment","parser_run_id":"00000000-0000-0000-0000-000000000000","error-messages":[],"metadata_fields":[],"primary_source":{"filename":"input.docx","mimetype":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","route":"tdr","sha256":"039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81","route_datetime":"2024-06-01T10:30:00Z"},"xml_contains_document_text":true,"uri":"ewca/civ/2024/1","court":"EWCA-Civil","cite":"[2024] EWCA Civ 1","date":"2024-05-01","name":"Alpha v Bravo","extensions":null}""");
     }
 
     [Fact]
@@ -444,7 +444,7 @@ public class TestWorker
         var uploadedJson = GetUploadedJsonString();
 
         uploadedJson.ShouldBe(
-            $$"""{"documentType":"judgment","parser_run_id":"00000000-0000-0000-0000-000000000000","error-messages":[],"metadata_fields":[{{courtField}},{{partyField}}],"primary_source":{"filename":"input.docx","mimetype":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","route":"eui","sha256":"039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81","route_datetime":"2024-06-01T10:30:00Z"},"xml_contains_document_text":true,"uri":null,"court":null,"cite":null,"date":null,"name":null,"extensions":null,"attachments":[]}""");
+            $$"""{"documentType":"judgment","parser_run_id":"00000000-0000-0000-0000-000000000000","error-messages":[],"metadata_fields":[{{courtField}},{{partyField}}],"primary_source":{"filename":"input.docx","mimetype":"application/vnd.openxmlformats-officedocument.wordprocessingml.document","route":"eui","sha256":"039058c6f2c0cb492c533b0a4d14ef77cc0f78abccced5287d84a1a2011cfb81","route_datetime":"2024-06-01T10:30:00Z"},"xml_contains_document_text":true,"uri":null,"court":null,"cite":null,"date":null,"name":null,"extensions":null}""");
     }
 
     [Fact]

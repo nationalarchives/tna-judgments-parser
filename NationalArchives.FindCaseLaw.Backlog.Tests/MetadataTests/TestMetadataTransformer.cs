@@ -122,7 +122,6 @@ public class TestMetadataTransformer
         Assert.Equal(date, result.Parameters.PARSER.Date);
         Assert.Equal(name, result.Parameters.PARSER.Name);
         Assert.Equal(extensions, result.Parameters.PARSER.Extensions);
-        Assert.Empty(result.Parameters.PARSER.Attachments);
         Assert.Equal(DocumentType.Decision, result.Parameters.PARSER.DocumentType);
 
         Assert.Equal(parserRunId, result.Parameters.PARSER.ParserRunId);

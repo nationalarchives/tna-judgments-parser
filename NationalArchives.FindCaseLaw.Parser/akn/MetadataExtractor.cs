@@ -45,15 +45,7 @@ public class MetadataExtractor
             UKCourt =
                 judgment.SelectSingleNode("/akn:akomaNtoso/akn:*/akn:meta/akn:proprietary/uk:court", nsmgr)?.InnerText,
             UKCite = judgment.SelectSingleNode("/akn:akomaNtoso/akn:*/akn:meta/akn:proprietary/uk:cite", nsmgr)
-                             ?.InnerText,
-            ExternalAttachments = judgment
-                                  .SelectNodes("/akn:akomaNtoso/akn:*/akn:meta/akn:references/akn:hasAttachment", nsmgr)
-                                  .Cast<XmlNode>()
-                                  .Select(e => new ExternalRef
-                                  {
-                                      Href = e.Attributes["href"].Value,
-                                      ShowAs = e.Attributes["showAs"]?.Value
-                                  })
+                             ?.InnerText
         };
     }
 }

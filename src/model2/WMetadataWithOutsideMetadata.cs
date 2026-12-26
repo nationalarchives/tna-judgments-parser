@@ -10,7 +10,7 @@ using UK.Gov.NationalArchives.CaseLaw.Model;
 namespace UK.Gov.Legislation.Judgments.Parse;
 
 internal class WMetadataWithOutsideMetadata(MainDocumentPart main, Judgment judgment, IOutsideMetadata outside)
-    : WMetadata(main, judgment, outside.Attachments), IMetadataExtended
+    : WMetadata(main, judgment), IMetadataExtended
 {
     public override Court? Court => outside.Court ?? base.Court;
 

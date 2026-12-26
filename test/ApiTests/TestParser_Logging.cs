@@ -50,7 +50,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewca/civ/2003/547","Court":"EWCA-Civil","JurisdictionShortNames":[],"Cite":"[2003] EWCA Civ 547","Date":"2003-04-15","Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewca/civ/2003/547","Court":"EWCA-Civil","JurisdictionShortNames":[],"Cite":"[2003] EWCA Civ 547","Date":"2003-04-15","Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -74,7 +74,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/uksc/2024/14","Court":"UKSC","JurisdictionShortNames":[],"Cite":"[2024] UKSC 14","Date":"2024-05-08","Name":"Sharp Corp Ltd v Viterra BV","Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/uksc/2024/14","Court":"UKSC","JurisdictionShortNames":[],"Cite":"[2024] UKSC 14","Date":"2024-05-08","Name":"Sharp Corp Ltd v Viterra BV","Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -100,7 +100,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ukut/aac/2022/59","Court":"UKUT-AAC","JurisdictionShortNames":[],"Cite":"[2022] UKUT 59 (AAC)","Date":"2022-03-01","Name":"MW v Secretary of State for Work and Pensions","Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ukut/aac/2022/59","Court":"UKUT-AAC","JurisdictionShortNames":[],"Cite":"[2022] UKUT 59 (AAC)","Date":"2022-03-01","Name":"MW v Secretary of State for Work and Pensions","Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -128,7 +128,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewhc/scco/2022/1148","Court":"EWHC-SeniorCourtsCosts","JurisdictionShortNames":[],"Cite":"[2022] EWHC 1148 (SCCO)","Date":"2022-05-04","Name":null,"Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewhc/scco/2022/1148","Court":"EWHC-SeniorCourtsCosts","JurisdictionShortNames":[],"Cite":"[2022] EWHC 1148 (SCCO)","Date":"2022-05-04","Name":null,"Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -156,7 +156,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ukut/aac/2022/96","Court":"UKUT-AAC","JurisdictionShortNames":[],"Cite":"[2022] UKUT 96 (AAC)","Date":"2022-03-29","Name":null,"Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ukut/aac/2022/96","Court":"UKUT-AAC","JurisdictionShortNames":[],"Cite":"[2022] UKUT 96 (AAC)","Date":"2022-03-29","Name":null,"Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -178,7 +178,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewca/civ/2003/547","Court":"EWCA-Civil","JurisdictionShortNames":[],"Cite":"[2003] EWCA Civ 547","Date":"2003-04-15","Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewca/civ/2003/547","Court":"EWCA-Civil","JurisdictionShortNames":[],"Cite":"[2003] EWCA Civ 547","Date":"2003-04-15","Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -200,7 +200,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewca/civ/2003/547","Court":"EWCA-Civil","JurisdictionShortNames":[],"Cite":"[2003] EWCA Civ 547","Date":"2003-04-15","Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":"https://caselaw.nationalarchives.gov.uk/id/ewca/civ/2003/547","Court":"EWCA-Civil","JurisdictionShortNames":[],"Cite":"[2003] EWCA Civ 547","Date":"2003-04-15","Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -222,7 +222,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":null,"Court":null,"JurisdictionShortNames":[],"Cite":null,"Date":null,"Name":null,"Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":null,"Court":null,"JurisdictionShortNames":[],"Cite":null,"Date":null,"Name":null,"Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];
@@ -244,7 +244,7 @@ public class TestParser_Logging
             "[STAGE] Validating akoma ntoso",
             "[STAGE] Serializing xml",
             "[STAGE] Extracting metadata",
-            """Extracted metadata is: {"DocumentType":"judgment","Uri":null,"Court":null,"JurisdictionShortNames":[],"Cite":null,"Date":null,"Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null,"Attachments":[]}""",
+            """Extracted metadata is: {"DocumentType":"judgment","Uri":null,"Court":null,"JurisdictionShortNames":[],"Cite":null,"Date":null,"Name":"THE QUEEN ON THE APPLICATION OF \u201CB\u201D v ASHWORTH HOSPITAL AUTHORITY","Extensions":null}""",
             "[STAGE] Converting images",
             "[STAGE] Returning response"
         ];

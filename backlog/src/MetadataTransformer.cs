@@ -66,7 +66,6 @@ internal class MetadataTransformer(
                     Date = responseMeta.Date,
                     Name = responseMeta.Name,
                     Extensions = responseMeta.Extensions,
-                    Attachments = responseMeta.Attachments ?? [],
                     DocumentType = Enum.Parse<DocumentType>(responseMeta.DocumentType, true),
                     ParserRunId = tracker.CurrentParserRunId,
                     ErrorMessages = [],

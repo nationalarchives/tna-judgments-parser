@@ -23,20 +23,16 @@ internal class WMetadata : IMetadata
     private readonly ICourtExtractor courtExtractor;
     private readonly ICitations citations;
 
-    internal WMetadata(MainDocumentPart main, IJudgment judgment) : this(main, judgment, []) { }
-
-    internal WMetadata(MainDocumentPart main, IJudgment judgment, IEnumerable<IExternalAttachment> attachments) : this(
-        main, judgment, attachments, new CourtExtractor(), new Citations())
+    internal WMetadata(MainDocumentPart main, IJudgment judgment) : this(
+        main, judgment, new CourtExtractor(), new Citations())
     { }
 
-    internal WMetadata(MainDocumentPart main, IJudgment judgment, IEnumerable<IExternalAttachment> attachments,
-        ICourtExtractor courtExtractor, ICitations citations)
+    internal WMetadata(MainDocumentPart main, IJudgment judgment, ICourtExtractor courtExtractor, ICitations citations)
     {
         this.main = main;
         this.judgment = judgment;
         this.courtExtractor = courtExtractor;
         this.citations = citations;
-        ExternalAttachments = attachments;
     }
 
     public virtual Court? Court
@@ -182,6 +178,4 @@ internal class WMetadata : IMetadata
     {
         return DOCX.CSS.Extract(main, "#judgment");
     }
-
-    public IEnumerable<IExternalAttachment> ExternalAttachments { get; init; }
 }

@@ -296,7 +296,6 @@ public class Parser(
             Date = meta.Date,
             Name = meta.Name,
             NameTrumps = meta.Name is not null,
-            Attachments = meta.Attachments?.Select(a => new ExternalAttachmentWrapper(a)).ToArray(),
             SourceFormat = meta.Extensions?.SourceFormat,
             CaseNumbers = meta.Extensions?.CaseNumbers ?? [],
             Parties = meta.Extensions?.Parties ?? [],
@@ -314,12 +313,7 @@ public class Parser(
             Court = meta.UKCourt,
             Cite = meta.UKCite,
             Date = meta.WorkDate,
-            Name = meta.WorkName,
-            Attachments = meta.ExternalAttachments.Select(a => new ExternalAttachment
-            {
-                Name = a.ShowAs,
-                Link = a.Href
-            })
+            Name = meta.WorkName
         };
     }
 
